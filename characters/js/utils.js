@@ -503,6 +503,41 @@ CharUtils.hasMatchingUnit = function (ability, target) {
     });
 };
 
+// Empty until `loadRumble` is done.
+window.rumble = window.rumble || {};
+CharUtils.rumbleStyles = ['ATK', 'DEF', 'RCV', 'SPT', 'DBF', 'BAL'];
+
+var finishRumble, rumbleScript;
+/** Resolves when the Rumble data is there, whoever asked for it. */
+CharUtils.rumbleReady = new Promise(function (resolve) { finishRumble = resolve; });
+
+/** About 500 KB compressed that most visits do not need. Only the Rumble filters and columns and the details load it. */
+CharUtils.loadRumble = function () {
+    if (!rumbleScript && !CharUtils.rumbleLoaded) {
+        rumbleScript = document.createElement('script');
+        rumbleScript.src = '../common/data/rumble.js';
+        rumbleScript.onload = function () {
+            CharUtils.rumbleLoaded = true;
+            finishRumble();
+        };
+        rumbleScript.onerror = function () {
+            rumbleScript = null; // The next one who asks tries again.
+            noty({ text: 'Could not load the Rumble data. Please try again.', timeout: 5000, type: 'error', layout: 'topRight', theme: 'relax' });
+        };
+        document.head.appendChild(rumbleScript);
+    }
+    return CharUtils.rumbleReady;
+};
+
+/** Whether `filters` (the parameters of the table) need the Rumble data. */
+CharUtils.usesRumble = function (filters) {
+    if (!filters) return false;
+    var cost = filters.rumbleCost;
+    return CharUtils.rumbleStyles.some(function (style) { return filters['style' + style]; }) ||
+        !!cost && (cost[0] !== 1 || cost[1] !== 99) ||
+        (filters.custom || []).some(function (matcher) { return /^(rumble|gp)/.test(matcher.target); });
+};
+
 /** Columns of the Rumble view, see `getRumbleStats` for their values. */
 CharUtils.rumbleColumns = [
     { title: 'Style', field: 'style' },

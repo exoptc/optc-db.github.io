@@ -229,3 +229,20 @@ describe("CharUtils.getRumbleStats", () => {
         expect(window.CharUtils.getRumbleStats(-1)).toEqual({})
     })
 })
+
+describe("CharUtils.usesRumble", () => {
+    const defaults = { custom: [], rumbleCost: [1, 99] }
+
+    it.each([
+        ["a style", { styleDEF: true }],
+        ["a cost", { rumbleCost: [1, 55] }],
+        ...["rumbleAbility", "rumbleSpecial", "rumbleResistance", "gpAbility", "gpSpecial"].map(target => [target, { custom: [{ target }] }]),
+    ])("is true for %s", (name, filters) => {
+        expect(window.CharUtils.usesRumble({ ...defaults, ...filters })).toBe(true)
+    })
+
+    it("is false for everything else", () => {
+        expect(window.CharUtils.usesRumble(null)).toBe(false)
+        expect(window.CharUtils.usesRumble({ ...defaults, styleATK: false, custom: [{ target: "special" }] })).toBe(false)
+    })
+})

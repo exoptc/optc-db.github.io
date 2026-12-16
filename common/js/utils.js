@@ -52,18 +52,6 @@
 		// Handle variant IDs (e.g., "1984-QCK", "3787-1") by extracting base numeric ID
 		var numericId = parseInt(id);
 
-		// Guard: if rumble data doesn't exist or is malformed, use null
-		var piratefest = null;
-		if (typeof window !== 'undefined' && window.rumble && window.rumble[numericId]) {
-			piratefest = window.rumble[numericId];
-		}
-
-		// If multi-dimensional array (i.e. VS units), split into two
-		if (piratefest && piratefest.character1) {
-			var piratefest2 = piratefest.character2;
-			piratefest = piratefest.character1;
-		}
-
 		var limitHealth = element.maxHP,
 			limitAttack = element.maxATK,
 			limitRecovery = element.maxRCV,
@@ -249,20 +237,6 @@
 				sailors: LLBsailor,
 				captains: LLBcaptain,
 				specials: LLBspecial,
-			},
-			pirateFest: {
-				class: piratefest ? piratefest.festStats.style : "",
-				DEF: piratefest ? piratefest.festStats.def : null,
-				SPD: piratefest ? piratefest.festStats.spd : null,
-				minCP: null,
-				maxCP: null,
-			},
-			pirateFest2: !piratefest2 ? null : {
-				class: piratefest2 ? piratefest2.festStats.style : "",
-				DEF: piratefest2 ? piratefest2.festStats.def : null,
-				SPD: piratefest2 ? piratefest2.festStats.spd : null,
-				minCP: null,
-				maxCP: null,
 			},
 			aliases: window.aliases && window.aliases[id] ? window.aliases[id].join(" ") : "",
 			families: (window.families && window.families[id] && window.families[id].map(utils.normalizeText)) || null,

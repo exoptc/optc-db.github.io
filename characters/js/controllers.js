@@ -97,11 +97,15 @@
       $scope.sort = { by: $scope.sortOptions[0] };
 
       $scope.sortTable = function () {
-        // The newest first among equals.
-        window.charTable.setSort([
-          { column: 'col0', dir: 'desc' },
-          { column: $scope.sort.by.field, dir: $scope.sort.by.dir }
-        ]);
+        var sort = function () {
+          // The newest first among equals.
+          window.charTable.setSort([
+            { column: 'col0', dir: 'desc' },
+            { column: $scope.sort.by.field, dir: $scope.sort.by.dir }
+          ]);
+        };
+        if (CharUtils.rumbleColumns.some(function (column) { return column.field === $scope.sort.by.field; })) CharUtils.loadRumble().then(sort);
+        else sort();
       };
 
       $scope.toggleDesign = function () {
@@ -347,6 +351,7 @@
       $scope.missingAbility = function (section) {
         var filters = $rootScope.filters;
         if (!filters || !filters.dualUnits === !filters.vsUnits || section.id === 'potential-container') return '';
+        if (section.tab === 'rumble-filters' && !CharUtils.rumbleLoaded) return '';
         var kind = unitKinds[filters.dualUnits ? 'dualUnits' : 'vsUnits'];
         var key = kind.name + section.id;
         if (!missingAbilities.hasOwnProperty(key)) {
@@ -705,13 +710,6 @@ var themeCycle = ['light', 'frappe', 'macchiato', 'dark'];
       $scope.characterLog = $rootScope.characterLog;
       $scope.checkLog = $rootScope.checkLog;
 
-      var rumbleRequest = {
-        method: "get",
-        url: "../common/data/rumble.json",
-        dataType: "json",
-        contentType: "application/json",
-      };
-
       $scope.rumble = undefined;
 
       // data - use string ID for ById lookups
@@ -752,10 +750,13 @@ var themeCycle = ['light', 'frappe', 'macchiato', 'dark'];
       $scope.farmableVersions = CharUtils.getFarmableVersions(Utils.searchEvolutionTree(id));
       $scope.displayFamily = $scope.families ? $scope.families.join(" & ") : "";
 
-      if (window.rumble[id]) {
+      var showRumble = function () {
+        if (!window.rumble[id]) return;
         $scope.rumble = window.rumble[id].character1 ? window.rumble[id].character1 : window.rumble[id];
         $scope.rumble2 = window.rumble[id].character2;
-      }
+      };
+      showRumble();
+      if (!CharUtils.rumbleLoaded) CharUtils.loadRumble().then(function () { $scope.$applyAsync(showRumble); });
 
       $scope.showAllRumbleLevels = false;
 

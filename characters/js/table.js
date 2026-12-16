@@ -77,7 +77,6 @@
           .replace(/MAX EXP/, "MAX EXP");
         result.splice(result.length - 1, 0, {
           title: title,
-          type: "num-string",
         });
       });
       return result;
@@ -278,42 +277,9 @@
         if (!anyVariantMatches) return false;
       }
       //filter rumble style
-      if (filters.styleATK) {
-        if (unit.pirateFest.class !== "ATK") {
-          if (unit.pirateFest2 === null) return false;
-          if (unit.pirateFest2.class !== "ATK") return false
-        };
-      };
-      if (filters.styleDEF) {
-        if (unit.pirateFest.class !== "DEF") {
-          if (unit.pirateFest2 === null) return false;
-          if (unit.pirateFest2.class !== "DEF") return false
-        };
-      };
-      if (filters.styleRCV) {
-        if (unit.pirateFest.class !== "RCV") {
-          if (unit.pirateFest2 === null) return false;
-          if (unit.pirateFest2.class !== "RCV") return false
-        };
-      };
-      if (filters.styleSPT) {
-        if (unit.pirateFest.class !== "SPT") {
-          if (unit.pirateFest2 === null) return false;
-          if (unit.pirateFest2.class !== "SPT") return false
-        };
-      };
-      if (filters.styleDBF) {
-        if (unit.pirateFest.class !== "DBF") {
-          if (unit.pirateFest2 === null) return false;
-          if (unit.pirateFest2.class !== "DBF") return false
-        };
-      };
-      if (filters.styleBAL) {
-        if (unit.pirateFest.class !== "BAL") {
-          if (unit.pirateFest2 === null) return false;
-          if (unit.pirateFest2.class !== "BAL") return false
-        };
-      };
+      var rumble = window.rumble[id];
+      var styles = rumble ? [rumble.character1 || rumble, rumble.character2 || {}].map(function (x) { return x.festStats && x.festStats.style; }) : [];
+      if (CharUtils.rumbleStyles.some(function (style) { return filters["style" + style] && !styles.includes(style); })) return false;
 
       if (filters.tags && filters.tags.length) {
         const unitTagSet = window.tags[unit.id];
@@ -362,7 +328,6 @@
       if (unit.cost < filters.cost[0] || unit.cost > filters.cost[1])
         return false;
       // filter by rumble cost
-      var rumble = window.rumble[id];
       if (rumble) {
         var rumbleCost = rumble.character1 ? rumble.character1.festCost : rumble.festCost;
         if (filters.rumbleCost && filters.rumbleCost.length === 2) {
@@ -1342,22 +1307,6 @@
       return true;
     };
 
-    /*****************
-     * Table sorting *
-     *****************/
-
-    jQuery.fn.dataTable.ext.type.order["num-string-asc"] = function (x, y) {
-      if (x && x.constructor == String) x = x == "Unknown" ? 100 : 101;
-      if (y && y.constructor == String) y = y == "Unknown" ? 100 : 101;
-      return x - y;
-    };
-
-    jQuery.fn.dataTable.ext.type.order["num-string-desc"] = function (x, y) {
-      if (x && x.constructor == String) x = x == "Unknown" ? -100 : -101;
-      if (y && y.constructor == String) y = y == "Unknown" ? -100 : -101;
-      return y - x;
-    };
-
     /***********************
      * Table configuration *
      ***********************/
@@ -1492,7 +1441,6 @@
     $rootScope.showLogFilters = log.length > 0;
 
     $timeout(function () {
-      jQuery.fn.dataTable.ext.search.push(tableFilter);
       var types = {
         Story: "Story Island",
         Fortnight: "Fortnight",
@@ -1531,6 +1479,11 @@
       if (!tableData || !tableData.parameters) return;
       var allData = $rootScope.tableOriginalData;
       if (!allData || allData.length === 0) return;
+      if (!CharUtils.rumbleLoaded && CharUtils.usesRumble(tableData.parameters.filters)) {
+        // Keeps the rows until then instead of showing 0 units.
+        CharUtils.loadRumble().then(function () { $rootScope.$applyAsync(tableData.refresh); });
+        return;
+      }
       tableData.data = allData.filter(function(row, index) {
         return tableFilter(null, row, index);
       });

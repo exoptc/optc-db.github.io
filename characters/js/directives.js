@@ -432,11 +432,25 @@
 						query.addEventListener('change', rebuildColumns);
 					});
 					// Delegated, the sidebar is loaded after the table.
-					$('#leftContainer').on('show.bs.collapse', '#pve-filters, #rumble-filters', function(e) {
-						// Panels inside of the tabs send this event as well.
-						if (e.target !== this || rumbleView === (this.id === 'rumble-filters')) return;
+					var openTab;
+					var showTab = function() {
+						if (rumbleView === (openTab === 'rumble-filters')) return;
 						rumbleView = !rumbleView;
 						rebuildColumns();
+					};
+					$('#leftContainer').on('show.bs.collapse', '#pve-filters, #rumble-filters', function(e) {
+						// Panels inside of the tabs send this event as well.
+						if (e.target !== this) return;
+						openTab = this.id;
+						if (openTab === 'rumble-filters') CharUtils.loadRumble().then(showTab);
+						else showTab();
+					});
+					// The rows were built without it. Changed in place, as new data would lose the scroll position.
+					CharUtils.rumbleReady.then(function() {
+						window.charTable.getRows().forEach(function(row) {
+							var data = row.getData();
+							Object.assign(data, CharUtils.getRumbleStats(parseInt(data.col0, 10)));
+						});
 					});
 				}
 
