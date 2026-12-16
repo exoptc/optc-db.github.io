@@ -38,7 +38,7 @@ describe('Icons in ability texts', () => {
         expect(shown("a [TND] or [WANO] orb")).toBe("a <orb-TND> or <orb-WANO> orb")
         expect(shown("applies Territory: [INT] to the field")).toBe("applies <effect-territory>: <type-INT> to the field")
         expect(shown("converts ATK Up into a Stackable ATK Up, reduces Orb-Based Damage Reduction duration"))
-            .toBe("converts <effect-atk-up> into a <effect-stackable-atk>, reduces <effect-orb-damage-reduction> duration")
+            .toBe("converts <ATK> into a <effect-stackable-atk>, reduces <effect-orb-damage-reduction> duration")
     })
 
     it('shows tags in brackets in the color of their category, also shortened ones', () => {
@@ -54,8 +54,15 @@ describe('Icons in ability texts', () => {
     })
 
     it('keeps the words of other effects with the same icon', () => {
-        expect(shown("Special Bind and Silence, Orb Effects and Orb Amplification, ATK DOWN and Hunger"))
-            .toBe("<effect-special-bind> and <effect-special-bind>Silence, <ORB> and <ORB>Orb Amplification, <ADN><HGR>")
+        expect(shown("Special Bind and Silence, ATK DOWN and Hunger"))
+            .toBe("<effect-special-bind> and <effect-special-bind>Silence, <ADN><HGR>")
+    })
+
+    it('shows ATK and orb boosts like the game, with an arrow only for the buff of an enemy', () => {
+        expect(shown("a special with an ATK Up or Orb Effect buff, increases boost effects of ATK UP, Orb Amplification and Orb Boost"))
+            .toBe("a special with an <ATK> or <ORB> buff, increases boost effects of <ATK><ORB><ORB>")
+        expect(shown("reduces enemies' Barrier and ATK Up duration by 2 turns, increases boost effects of ATK Up buffs"))
+            .toBe("reduces enemies' <effect-barrier><effect-atk-up> duration by 2 turns, increases boost effects of <ATK> buffs")
     })
 
     it('only lists wording that is used, with an existing icon', () => {

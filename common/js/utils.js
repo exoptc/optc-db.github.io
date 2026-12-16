@@ -602,8 +602,8 @@
 	 * "reduces Despair duration" or "Fighter characters". The names come from
 	 * `window.filterIcons`, `window.textIcons` and `window.availableClasses`.
 	 * Case-sensitive, so that words like "bind" or "rush" in a sentence stay as they are.
-	 * The first name listed for an icon is its main one: the new design shows only the icon for it
-	 * (see `.icon-name`). Other names keep their words, as the icon alone would be ambiguous.
+	 * The first name listed for an icon is its main one: the new design shows only the icon for it and
+	 * for `window.iconOnlyNames` (see `.icon-name`). Other names keep their words, as the icon alone would be ambiguous.
 	 */
 	utils.addTextIcons = function (text) {
 		if (!window.filterIcons) return text; // pages that do not load the icon data
@@ -622,9 +622,12 @@
 			names.sort(function (a, b) { return b.length - a.length; });
 			textIconPattern = new RegExp("\\b(?:" + names.join("|") + ")\\b", "g");
 		}
-		return text.replace(textIconPattern, function (name) {
-			var isMain = mainNames[textIcons[name]] === name.toLowerCase();
-			return '<span class="text-icon" title="' + name + '">' + utils.getIcon(textIcons[name]) +
+		return text.replace(textIconPattern, function (name, offset) {
+			var icon = textIcons[name];
+			// The data writes "ATK Up" and "ATK UP" for both sides, the game has an icon of its own for the buff of an enemy.
+			if (/^ATK UP$/i.test(name)) icon = /enem(?:y|ies)(?:(?!boost|crew|enables|increases|any )[^.;])*$/i.test(text.slice(0, offset)) ? "effect-atk-up" : "ATK";
+			var isMain = mainNames[icon] === name.toLowerCase() || window.iconOnlyNames.includes(name);
+			return '<span class="text-icon" title="' + name + '">' + utils.getIcon(icon) +
 				(isMain ? '<span class="icon-name">' + name + "</span>" : name) + "</span>";
 		});
 	};

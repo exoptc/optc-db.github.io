@@ -172,18 +172,21 @@ window.textIcons = {
     "Orb Effects": "ORB", "Special Bind": "effect-special-bind", "Last Tap": "FT",
     "Percent Damage Reduction": "DRED", "Switch Effect": "section-swap",
     "Enrage/Reduce Increase Damage Taken": "effect-enrage",
-    "ATK Down": "ADN", "ATK Up": "effect-atk-up", "Blindness": "effect-blind",
+    "ATK Down": "ADN", "ATK Up": "ATK", "Blindness": "effect-blind",
     "Chain Lock": "effect-chain-limit", "Chain Multiplier Limit": "effect-chain-limit", "Color Affinity": "AFF",
     "End of Turn Healing": "HOT", "Final Tap ATK": "effect-final-tap", "Final Tap": "effect-final-tap",
     "Stackable ATK Up": "effect-stackable-atk", "Stackable Color Affinity": "effect-stackable-affinity",
     "Stackable Orb Amplification": "effect-stackable-orb", "Stackable Orb Boost": "effect-stackable-orb",
     "Enrage/Increase Damage Taken": "effect-enrage",
-    "Orb Amplification": "ORB", "Sailor Despair": "SDP",
+    "Orb Amplification": "ORB", "Orb Boost": "ORB", "Orb Effect": "ORB", "Sailor Despair": "SDP",
     "Special Cooldown": "effect-special-charge", "Super Swap Effect": "effect-super-swap", "Swap Effect": "section-swap",
     "Chain Addition": "effect-chain-add", "Chain Multiplier Growth Rate": "effect-chain-mult",
     "Chain Tap Timing Bonus": "effect-chain-timing", "HP Overfill": "effect-overheal",
     "Silence": "effect-special-bind", "Toxic": "effect-toxic", "VS Gauge": "filter-vs"
 };
+
+// More names without words next to the icon, as the game shows only the icon for all of them.
+window.iconOnlyNames = ["ATK Boost", "Orb Amplification", "Orb Boost", "Orb Effect"];
 
 // The tags in the order of the game, by color. Only what the tags of the units show is certain, the others are by name.
 // A tag that is missing here comes last in its color.
