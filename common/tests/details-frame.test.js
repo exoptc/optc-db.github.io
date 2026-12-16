@@ -20,6 +20,8 @@ import "../js/unitVariants"
 globalThis.match = null
 globalThis.node = null
 
+globalThis.Worker = function () { } // Jest has none. The Rumble data is imported above.
+
 const controllers = {}
 globalThis.angular = { module: () => ({ controller: (name, fn) => { controllers[name] = fn } }) }
 require("../../characters/js/controllers")

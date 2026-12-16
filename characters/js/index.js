@@ -2,6 +2,9 @@
 
 (function() {
 
+UnitVariants.augment();
+Utils.parseUnits();
+
 var app = angular.module('optc', [ 'ui.router', 'ui.bootstrap', 'ngSanitize' ]);
 
 /********************

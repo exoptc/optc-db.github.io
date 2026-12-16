@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "fs"
+import { existsSync, readdirSync, readFileSync } from "fs"
 import { resolve } from "path"
 import { DButils } from "./DBLoader"
 import "../../characters/js/utils"
@@ -49,6 +49,30 @@ describe('Game icons', () => {
         groups.delete("Uncategorized")
 
         expect([...groups].filter(group => !window.filterIcons[group]?.icon)).toEqual([])
+    })
+})
+
+describe('Material Icons', () => {
+    it('loads every icon that the page uses, in the order that Google wants', () => {
+        const read = file => readFileSync(resolve(__dirname, "../..", file), "utf8")
+        const loaded = read("characters/index.html").match(/family=Material\+Icons&icon_names=([a-z_,]+)/)[1].split(",")
+        const views = readdirSync(resolve(__dirname, "../../characters/views")).map(name => "characters/views/" + name)
+        const used = new Set()
+        const add = (text, pattern) => [...text.matchAll(pattern)].forEach(match => used.add(match[1]))
+
+        for (const file of [...views, "common/views/links.html", "characters/js/directives.js", "characters/js/controllers.js"]) {
+            const icons = read(file).match(/class=\\?"[^"]*material-icons[^>]*>[^<]*</g) || []
+            icons.forEach(icon => add(icon.replace(/^[^>]*>/, ">"), /[>'](?=[a-z])([a-z_]+)[<']/g))
+        }
+        used.delete("asc") // {{sort.by.dir === 'asc' ? ...}}
+        add(read("characters/js/controllers.js").match(/themeIcons = \{([^}]*)\}/)[1], /: '([a-z_]+)'/g)
+        add(read("characters/js/crew-check.js").match(/statuses: \{([\s\S]*?)\n {8}\}/)[1], /icon: '([a-z_]+)'/g)
+        window.CharUtils.getSortOptions(["ID", "Name", "Cost", "Stars", "HP", "ATK", "RCV", "Other"].map(title => ({ title }))).forEach(option => used.add(option.icon))
+
+        expect(used.size).toBeGreaterThan(40)
+        expect([...used].filter(name => !loaded.includes(name))).toEqual([])
+        expect(loaded).toEqual([...loaded].sort())
+        expect(loaded.filter(name => !used.has(name))).toEqual([])
     })
 })
 

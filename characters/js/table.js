@@ -1311,7 +1311,8 @@
      * Table configuration *
      ***********************/
 
-    var data = Object.values(window.units)
+    var buildRows = function () {
+      return Object.values(window.units)
       .filter(function (x) {
         return x.name && !x.id.includes("-");
       })
@@ -1424,6 +1425,8 @@
         });
         return result;
       });
+    };
+    var data = buildRows();
 
     tableData = {
       columns: getTableColumns(),
@@ -1479,15 +1482,30 @@
       if (!tableData || !tableData.parameters) return;
       var allData = $rootScope.tableOriginalData;
       if (!allData || allData.length === 0) return;
-      if (!CharUtils.rumbleLoaded && CharUtils.usesRumble(tableData.parameters.filters)) {
-        // Keeps the rows until then instead of showing 0 units.
-        CharUtils.loadRumble().then(function () { $rootScope.$applyAsync(tableData.refresh); });
-        return;
-      }
-      tableData.data = allData.filter(function(row, index) {
-        return tableFilter(null, row, index);
-      });
+      var refreshLater = function () { $rootScope.$applyAsync(tableData.refresh); };
+      // Both keep the rows until then instead of showing wrong ones.
+      if (!CharUtils.rumbleLoaded && CharUtils.usesRumble(tableData.parameters.filters)) return CharUtils.loadRumble(true).then(refreshLater);
+      var rows;
+      var filterRows = function () {
+        rows = allData.filter(function (row, index) { return tableFilter(null, row, index); });
+      };
+      var matchers = tableData.parameters.matchers;
+      if (CharUtils.detailsLoaded) filterRows();
+      // `units` has a copy of the supports.
+      else if (matchers && matchers.supports || CharUtils.readsDetails(filterRows)) return CharUtils.loadDetails(true).then(refreshLater);
+      // The same list again spares building the table twice.
+      tableData.data = rows.length === allData.length ? allData : rows;
     };
+
+    // The columns for limit breaks are in the row data.
+    if (additionalColumns.some(function (x) { return x.includes("Limit Break"); })) {
+      CharUtils.detailsReady.then(function () {
+        $rootScope.$applyAsync(function () {
+          $rootScope.tableOriginalData = tableData.data = buildRows();
+          tableData.refresh();
+        });
+      });
+    }
 
     $rootScope.checkLog = function () {
       var temp = [];

@@ -51,6 +51,11 @@
         transition: transform 0.25s ease-out, visibility 0s 0.25s;
     }
 
+    /* Spares phones the filters until somebody opens them, also the images with loading="lazy". */
+    #leftContainer:not(.was-open) > ng-include {
+        display: none;
+    }
+
     #leftContainer.open {
         transform: none;
         visibility: visible;

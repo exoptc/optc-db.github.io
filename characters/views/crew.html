@@ -46,7 +46,7 @@
         Add characters with + in the list. Select a slot first to fill that one.
     </p>
 
-    <p class="crew-hint" ng-if="$root.crew.size && !$root.crew.members.length">No conditions about the crew.</p>
+    <p class="crew-hint" ng-if="$root.crew.size && !$root.crew.members.length">{{$root.crew.loading ? 'Loading abilities ...' : 'No conditions about the crew.'}}</p>
 
     <div class="crew-member" ng-repeat="member in $root.crew.members track by member.slot">
         <a class="crew-name" ui-sref="main.search.view({ id: member.id })">

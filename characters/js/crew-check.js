@@ -600,6 +600,15 @@ window.angular.module('optc').run(function($rootScope, $state, $storage) {
     crew.getName = function(id) { return window.units[id].name; };
 
     var update = function() {
+        $storage.set('crew', crew.slots);
+        crew.size = crew.slots.filter(Boolean).length;
+        // Without the texts nobody can support anybody, saving that would drop the supports.
+        if (crew.size && !CharUtils.detailsLoaded) {
+            if (!crew.loading) CharUtils.loadDetails().then(function() { $rootScope.$applyAsync(update); });
+            crew.loading = true;
+            return;
+        }
+        crew.loading = false;
         // The friend captain comes without a support.
         crew.supports = crew.slots.map(function(id, slot) {
             var support = crew.supports[slot];
@@ -638,7 +647,6 @@ window.angular.module('optc').run(function($rootScope, $state, $storage) {
             return member;
         }).filter(function(member) { return member.conditions.length; });
         crew.problem = '';
-        crew.size = crew.slots.filter(Boolean).length;
         crew.boosts = CrewCheck.getBoosts(crew.slots, crew.supports);
         crew.boosts.forEach(function(boost) {
             boost.note = boost.stackable ? (boost.unused ? 'Only two count, one is stackable.' : 'Both count, one is stackable.') :
@@ -651,7 +659,6 @@ window.angular.module('optc').run(function($rootScope, $state, $storage) {
             });
         });
         crew.unused = crew.boosts.reduce(function(sum, boost) { return sum + boost.unused; }, 0);
-        $storage.set('crew', crew.slots);
         $storage.set('crewSupports', crew.supports);
     };
 
@@ -687,6 +694,10 @@ window.angular.module('optc').run(function($rootScope, $state, $storage) {
     };
     // Into the selected slot, otherwise into the next empty one.
     crew.add = function(id) {
+        if (crew.picksSupport && !CharUtils.detailsLoaded) {
+            CharUtils.loadDetails(true).then(function() { $rootScope.$applyAsync(function() { crew.add(id); }); });
+            return;
+        }
         if (!crew.open) crew.toggle();
         var slot = crew.picking === null ? crew.slots.indexOf(null) : crew.picking;
         if (slot < 0) {

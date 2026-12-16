@@ -93,6 +93,8 @@
         FilterSearch.apply($rootScope.filters, suggestion.chosen || suggestion[0]);
       };
 
+      $rootScope.$watch("filtersOpen", function (isOpen) { if (isOpen) $scope.filtersWereOpen = true; });
+
       $scope.sortOptions = CharUtils.getSortOptions($rootScope.table.columns);
       $scope.sort = { by: $scope.sortOptions[0] };
 
@@ -104,7 +106,7 @@
             { column: $scope.sort.by.field, dir: $scope.sort.by.dir }
           ]);
         };
-        if (CharUtils.rumbleColumns.some(function (column) { return column.field === $scope.sort.by.field; })) CharUtils.loadRumble().then(sort);
+        if (CharUtils.rumbleColumns.some(function (column) { return column.field === $scope.sort.by.field; })) CharUtils.loadRumble(true).then(sort);
         else sort();
       };
 
@@ -335,6 +337,13 @@
 
       $scope.filterIcon = Utils.getFilterIcon;
       $scope.abilitySections = filterSections.filter(function (section) { return section.label; });
+      // Their filters are thousands of elements, so each section gets them when it opens for the first time.
+      $(document).on("show.bs.collapse", ".ability-row > .collapse", function () {
+        var scope = angular.element(this).scope();
+        if ($rootScope.classic || scope.section.wasOpened) return;
+        scope.section.wasOpened = true;
+        scope.$digest();
+      });
       $scope.sectionFilters = function (sectionId) {
         return filtersIn(sectionById[sectionId]);
       };
@@ -351,7 +360,7 @@
       $scope.missingAbility = function (section) {
         var filters = $rootScope.filters;
         if (!filters || !filters.dualUnits === !filters.vsUnits || section.id === 'potential-container') return '';
-        if (section.tab === 'rumble-filters' && !CharUtils.rumbleLoaded) return '';
+        if (!CharUtils.detailsLoaded || section.tab === 'rumble-filters' && !CharUtils.rumbleLoaded) return '';
         var kind = unitKinds[filters.dualUnits ? 'dualUnits' : 'vsUnits'];
         var key = kind.name + section.id;
         if (!missingAbilities.hasOwnProperty(key)) {
@@ -429,6 +438,12 @@
         if (!sectionElement) return;
 
         $rootScope.filtersOpen = true;
+        if (section.label && !$rootScope.classic && !section.wasOpened) {
+          // Its filters have to be there first.
+          section.wasOpened = true;
+          $timeout(function () { $scope.revealFilter(filter); });
+          return;
+        }
 
         var opened = false;
         var children = sectionElement.children || [];

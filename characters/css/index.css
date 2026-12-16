@@ -2782,3 +2782,24 @@ a { color: var(--link-color); }
 .clear-all-filters:hover {
     color: var(--text-primary);
 }
+
+/* While a click or filter waits for data that loads after the list, see `CharUtils.loadDetails`. */
+.data-status {
+    position: fixed;
+    top: 40%;
+    left: 50%;
+    z-index: 1060;
+    display: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    background: var(--accent);
+    color: #11111b;
+    font-weight: bold;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    transform: translateX(-50%);
+}
+
+.is-starting > .data-status,
+.waits-for-data > .data-status {
+    display: block;
+}

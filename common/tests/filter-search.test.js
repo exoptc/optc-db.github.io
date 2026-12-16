@@ -246,3 +246,50 @@ describe("CharUtils.usesRumble", () => {
         expect(window.CharUtils.usesRumble({ ...defaults, styleATK: false, custom: [{ target: "special" }] })).toBe(false)
     })
 })
+
+describe("CharUtils.readsDetails", () => {
+    it("tells whether a result depends on the ability texts and leaves them as they are", () => {
+        const { details, CharUtils } = window
+
+        expect(CharUtils.readsDetails(() => window.units[1].name)).toBe(false)
+        expect(CharUtils.readsDetails(() => CharUtils.isExSuper(4694))).toBe(true)
+        expect(() => CharUtils.readsDetails(() => { throw new Error("broken filter") })).toThrow("broken filter")
+        expect(CharUtils.readsDetails(() => window.details[0].special)).toBe(true)
+        expect(window.details).toBe(details)
+        // The data file assigns it.
+        window.details = {}
+        expect(window.details).toEqual({})
+        window.details = details
+    })
+})
+
+describe("CharUtils.loadRumble", () => {
+    it("is ready after the last part and tries again after an error", async () => {
+        const { rumble, CharUtils } = window
+        const workers = []
+        window.rumble = {}
+        globalThis.noty = jest.fn()
+        globalThis.Worker = function () { this.terminate = () => { }; workers.push(this) }
+        const waits = () => document.body.classList.contains("waits-for-data")
+
+        CharUtils.loadRumble()
+        expect(waits()).toBe(false)
+        CharUtils.loadRumble(true)
+        expect(waits()).toBe(true)
+        expect(workers).toHaveLength(1)
+        workers[0].onerror()
+        expect(waits()).toBe(false)
+        expect(noty).toHaveBeenCalledTimes(1)
+
+        const ready = CharUtils.loadRumble(true)
+        expect(workers).toHaveLength(2)
+        workers[1].onmessage({ data: [["1", { festCost: 1 }]] })
+        expect(CharUtils.rumbleLoaded).toBeFalsy()
+        workers[1].onmessage({ data: null })
+        await ready
+        expect(CharUtils.rumbleLoaded).toBe(true)
+        expect(waits()).toBe(false)
+        expect(window.rumble).toEqual({ 1: { festCost: 1 } })
+        window.rumble = rumble
+    })
+})

@@ -503,30 +503,72 @@ CharUtils.hasMatchingUnit = function (ability, target) {
     });
 };
 
-// Empty until `loadRumble` is done.
+// Empty until `loadRumble` and `loadDetails` are done.
 window.rumble = window.rumble || {};
+window.details = window.details || {};
 CharUtils.rumbleStyles = ['ATK', 'DEF', 'RCV', 'SPT', 'DBF', 'BAL'];
 
-var finishRumble, rumbleScript;
-/** Resolves when the Rumble data is there, whoever asked for it. */
-CharUtils.rumbleReady = new Promise(function (resolve) { finishRumble = resolve; });
+/**
+ * For data that the list does not need at the start.
+ * @param {string} name File in common/data. Sets `CharUtils[name + 'Loaded']` and resolves `CharUtils[name + 'Ready']`.
+ * @param {string} label Name of the data in the error message
+ * @param {function} [prepare] Runs before anybody sees the data
+ * @returns {function(boolean=): Promise} Loads the data once, whoever asks for it. Pass `true` if the page has to wait for it.
+ */
+var createLoader = function (name, label, prepare) {
+    var finish, worker;
+    CharUtils[name + 'Ready'] = new Promise(function (resolve) { finish = resolve; });
+    return function (isWaiting) {
+        if (CharUtils[name + 'Loaded']) return CharUtils[name + 'Ready'];
+        if (isWaiting) document.body.classList.add('waits-for-data');
+        if (!worker) {
+            worker = new Worker('js/data-worker.js?' + name);
+            worker.onmessage = function (e) {
+                if (e.data) {
+                    e.data.forEach(function (entry) { window[name][entry[0]] = entry[1]; });
+                    return;
+                }
+                worker.terminate();
+                if (prepare) prepare();
+                CharUtils[name + 'Loaded'] = true;
+                document.body.classList.remove('waits-for-data');
+                finish();
+            };
+            worker.onerror = function () {
+                worker = null; // The next one who asks tries again.
+                document.body.classList.remove('waits-for-data');
+                noty({ text: 'Could not load the ' + label + '. Please try again.', timeout: 5000, type: 'error', layout: 'topRight', theme: 'relax' });
+            };
+        }
+        return CharUtils[name + 'Ready'];
+    };
+};
 
 /** About 500 KB compressed that most visits do not need. Only the Rumble filters and columns and the details load it. */
-CharUtils.loadRumble = function () {
-    if (!rumbleScript && !CharUtils.rumbleLoaded) {
-        rumbleScript = document.createElement('script');
-        rumbleScript.src = '../common/data/rumble.js';
-        rumbleScript.onload = function () {
-            CharUtils.rumbleLoaded = true;
-            finishRumble();
-        };
-        rumbleScript.onerror = function () {
-            rumbleScript = null; // The next one who asks tries again.
-            noty({ text: 'Could not load the Rumble data. Please try again.', timeout: 5000, type: 'error', layout: 'topRight', theme: 'relax' });
-        };
-        document.head.appendChild(rumbleScript);
+CharUtils.loadRumble = createLoader('rumble', 'Rumble data');
+
+/** The ability texts, about 1 MB compressed. They load right after the list is visible, see `characterTable`. */
+CharUtils.loadDetails = createLoader('details', 'abilities', function () {
+    // Again with the limit breaks and supports.
+    Utils.parseUnits();
+});
+
+/**
+ * Whether `run` reads the ability texts. If it does not, its result is right without them.
+ * @param {function} run Must not be asynchronous.
+ */
+CharUtils.readsDetails = function (run) {
+    var details = window.details, isRead = false;
+    Object.defineProperty(window, 'details', { configurable: true, get: function () { isRead = true; return details; } });
+    try {
+        run();
+    } catch (error) {
+        // Some filters fail without the texts.
+        if (!isRead) throw error;
+    } finally {
+        Object.defineProperty(window, 'details', { configurable: true, enumerable: true, writable: true, value: details });
     }
-    return CharUtils.rumbleReady;
+    return isRead;
 };
 
 /** Whether `filters` (the parameters of the table) need the Rumble data. */

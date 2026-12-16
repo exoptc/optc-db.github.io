@@ -107,6 +107,7 @@
 						minWidth: iconsPerLine * 25 + 9,
 						formatter: function(cell) {
 							var id = parseInt(cell.getData().col0, 10);
+							if (!CharUtils.detailsLoaded) return '';
 							if (!(id in cache)) cache[id] = window.details[id] ? getIcons(id) : [];
 							return getIconList(cache[id], 2 * iconsPerLine, id);
 						}
@@ -442,7 +443,7 @@
 						// Panels inside of the tabs send this event as well.
 						if (e.target !== this) return;
 						openTab = this.id;
-						if (openTab === 'rumble-filters') CharUtils.loadRumble().then(showTab);
+						if (openTab === 'rumble-filters') CharUtils.loadRumble(true).then(showTab);
 						else showTab();
 					});
 					// The rows were built without it. Changed in place, as new data would lose the scroll position.
@@ -456,6 +457,13 @@
 
 				// Tabulator initializes asynchronously. A search URL may already have changed the rows.
 				window.charTable.on('tableBuilt', function() {
+					document.body.classList.remove('is-starting');
+					// After the list is on the screen, which does not need them.
+					requestAnimationFrame(function() { setTimeout(CharUtils.loadDetails); });
+					if (!classic) CharUtils.detailsReady.then(function() {
+						if (!showsCards()) window.charTable.getRows().forEach(function(row) { row.reformat(); });
+					});
+
 					function showRows(rows) {
 						if (rows === displayed) return;
 						displayed = rows;
