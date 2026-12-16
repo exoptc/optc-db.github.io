@@ -34,7 +34,9 @@
 
     <i class="material-icons search-icon" aria-hidden="true">search</i>
     <!-- The model of a suggestion is '', so selecting one empties the search box. -->
-    <input type="text" id="picker" placeholder='Name, tag or effect, e.g. "boost free spirit"' role="combobox"
+    <!-- A text field with "Name" in its placeholder makes phones offer the own contact data. -->
+    <input type="search" id="picker" name="q" placeholder='Character, tag or effect, e.g. "boost free spirit"' role="combobox"
+        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
         ng-model="query" auto-focus ng-focus="$root.filtersOpen = false" ng-click="showSuggestions()"
         uib-typeahead="'' as s for s in suggestFilters($viewValue)" typeahead-on-select="applySuggestion($item)"
         typeahead-popup-template-url="filter-suggestions.html" typeahead-min-length="2" typeahead-focus-first="false" typeahead-append-to-body="$root.classic">
