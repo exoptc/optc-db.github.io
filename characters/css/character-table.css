@@ -51,6 +51,39 @@
     line-height: 15px;
 }
 
+.unit-tags.expanded {
+    flex-wrap: wrap;
+}
+
+/* "+N", a click shows the rest. */
+.unit-more {
+    position: relative;
+    flex: none;
+    padding: 0 6px;
+    border: none;
+    border-radius: 8px;
+    background: var(--bg-hover);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 15px;
+}
+
+/* Larger than it looks, the cell cuts off what is too much. */
+.unit-more::after {
+    content: "";
+    position: absolute;
+    inset: -14px -8px;
+}
+
+/* As wide as an icon, so the row keeps its two lines. */
+.ability-icons .unit-more {
+    align-self: center;
+    min-width: 22px;
+    padding: 0;
+    font-size: 12px;
+}
+
 .unit-tag {
     overflow: hidden;
     padding: 0 5px;

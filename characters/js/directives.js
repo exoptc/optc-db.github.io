@@ -29,16 +29,21 @@
 				// The open filter tab decides whether the table shows PvE or Rumble.
 				var rumbleView = false;
 
+				// The units that show everything after a click on "+N".
+				var expanded = {};
+
 				// "+N" for what has no room, with the names in its title.
-				var getRest = function(titles) {
-					return titles.length ? '<span title="' + titles.join('\n') + '">+' + titles.length + '</span>' : '';
+				var getRest = function(titles, id) {
+					if (!titles.length) return '';
+					return '<button type="button" class="unit-more" title="' + titles.join('\n') + '" aria-expanded="' + !!expanded[id] + '" aria-label="' +
+						(expanded[id] ? 'Show less' : 'Show ' + titles.length + ' more') + '">' + (expanded[id] ? 'less' : '+' + titles.length) + '</button>';
 				};
 
-				var getIconList = function(icons, max) {
+				var getIconList = function(icons, max, id) {
 					var shown = icons.length > max ? icons.slice(0, max - 1) : icons;
-					return '<div class="ability-icons">' + shown.map(function(item) {
+					return '<div class="ability-icons">' + (expanded[id] ? icons : shown).map(function(item) {
 						return '<span title="' + item.title + '">' + (item.icon ? Utils.getIcon(item.icon) + '<span class="icon-name">' + item.title + '</span>' : item.text) + '</span>';
-					}).join('') + getRest(icons.slice(shown.length).map(function(item) { return item.title; })) + '</div>';
+					}).join('') + getRest(icons.slice(shown.length).map(function(item) { return item.title; }), id) + '</div>';
 				};
 
 				var getTypeLabels = function(types) {
@@ -68,7 +73,7 @@
 
 				// The tags fit next to the facts unless there are additional ones.
 				var getFactsAndTags = function(id, data, dtColumns, width) {
-					if (rumbleView || showsSockets || dtColumns.length > 8) return getFacts(data, dtColumns) + getTagList(id, width);
+					if (expanded[id] || rumbleView || showsSockets || dtColumns.length > 8) return getFacts(data, dtColumns) + getTagList(id, width);
 					var icons = (data.col2 || '').split(',').length + (data.col3 || '').split('\n').length;
 					return '<div class="unit-line">' + getFacts(data, dtColumns) + getTagList(id, width - icons * 19 - 48) + '</div>';
 				};
@@ -76,13 +81,16 @@
 				// One line of tags. About 5px per letter, a wrong guess only shortens the pills.
 				var getTagList = function(id, width) {
 					var tags = Utils.getUnitTags(id);
+					var getWidth = function(tag) { return tag.length * 5 + 13; };
+					var total = tags.reduce(function(sum, tag) { return sum + getWidth(tag); }, 0);
+					if (total > width) width -= 30; // for "+N"
 					var shown = tags.filter(function(tag, i) {
-						width -= tag.length * 5 + 13;
+						width -= getWidth(tag);
 						return i === 0 || width > 0;
 					});
-					return tags.length ? '<div class="unit-tags">' + shown.map(function(tag) {
+					return tags.length ? '<div class="unit-tags' + (expanded[id] ? ' expanded' : '') + '">' + (expanded[id] ? tags : shown).map(function(tag) {
 						return '<span class="unit-tag ' + Utils.getTagClass(tag) + '" title="' + tag + '">' + tag + '</span>';
-					}).join('') + getRest(tags.slice(shown.length)) + '</div>' : '';
+					}).join('') + getRest(tags.slice(shown.length), id) + '</div>' : '';
 				};
 
 				// Display only: in the row data they would shift the positions of the other columns.
@@ -99,8 +107,8 @@
 						minWidth: iconsPerLine * 25 + 9,
 						formatter: function(cell) {
 							var id = parseInt(cell.getData().col0, 10);
-							if (!(id in cache)) cache[id] = window.details[id] ? getIconList(getIcons(id), 2 * iconsPerLine) : '';
-							return cache[id];
+							if (!(id in cache)) cache[id] = window.details[id] ? getIcons(id) : [];
+							return getIconList(cache[id], 2 * iconsPerLine, id);
 						}
 					};
 				};
@@ -177,15 +185,15 @@
 									if (classic) return image + ' style="width:40px;height:40px;vertical-align:middle;margin-right:8px;border-radius:4px;">' + name;
 									var width = cell.getColumn().getWidth();
 									var start = '<div class="unit-name">' + image + '><div><div class="unit-name-main"><span>' + parts[0] + '</span>';
-									// The widths next to the column are for thumbnail, padding and "+N".
+									// The widths next to the column are for thumbnail and padding.
 									if (!showsCards()) {
 										return start + '</div>' + (parts[1] ? '<div class="unit-name-sub">' + parts[1] + '</div>' : '') +
-											getTagList(id, width - 76) + '</div></div>';
+											getTagList(id, width - 62) + '</div></div>';
 									}
 									var cost = rumbleView ? data.rumbleCost : data.col4;
 									return start + '<span class="unit-id">' + id + '</span></div>' +
 										'<div class="unit-name-sub"><span>' + (parts[1] || '') + '</span>' + (cost ? '<span class="unit-id">Cost ' + cost + '</span>' : '') + '</div>' +
-										getFactsAndTags(id, data, dtColumns, width - 88) + '</div></div>';
+										getFactsAndTags(id, data, dtColumns, width - 72) + '</div></div>';
 								} catch (e) {
 									var data = cell.getRow().getData();
 									return '<span>' + (data.col1 || "") + '</span>';
@@ -382,6 +390,13 @@
 					if (row.getCells().pop().getElement().contains(e.target) || String(window.getSelection())) return;
 					var id = parseInt(row.getData().col0, 10);
 					if (e.target.closest('.crew-add')) return $rootScope.$apply(function() { $rootScope.crew.add(id); });
+					if (e.target.closest('.unit-more')) {
+						var field = e.target.closest('.tabulator-cell').getAttribute('tabulator-field');
+						expanded[id] = !expanded[id];
+						row.reformat();
+						// The button is a new one now.
+						return row.getCell(field).getElement().querySelector('.unit-more').focus({ preventScroll: true });
+					}
 					var query = $rootScope.table && $rootScope.table.parameters && $rootScope.table.parameters.query || '';
 					$state.go(".", { query: query }, { notify: false });
 					$state.go("main.search.view", { id: id, previous: [] });
@@ -398,6 +413,21 @@
 				};
 
 				if (!classic) {
+					// The number of tags depends on the width of their column: new window size, closed filters or a dragged column.
+					var nameWidth, resizing;
+					var updateTags = function() {
+						clearTimeout(resizing);
+						resizing = setTimeout(function() {
+							var column = window.charTable.getColumn('col1');
+							if (!column || column.getWidth() === nameWidth) return;
+							nameWidth = column.getWidth();
+							// Unlike a redraw, this keeps the scroll position.
+							window.charTable.getRows().forEach(function(row) { row.reformat(); });
+						}, 150);
+					};
+					window.charTable.on('tableBuilt', function() { new ResizeObserver(updateTags).observe(element[0]); });
+					window.charTable.on('columnResized', updateTags);
+
 					[phone, window.matchMedia('(orientation: portrait)')].forEach(function(query) {
 						query.addEventListener('change', rebuildColumns);
 					});
