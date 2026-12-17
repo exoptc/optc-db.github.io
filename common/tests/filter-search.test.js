@@ -263,6 +263,26 @@ describe("CharUtils.readsDetails", () => {
     })
 })
 
+it("marks background ability loading until the worker finishes or fails", async () => {
+    globalThis.noty = jest.fn()
+    globalThis.Worker = jest.fn(() => ({ terminate: jest.fn() }))
+    const parse = jest.spyOn(window.Utils, "parseUnits").mockImplementation(() => {})
+    const loading = () => document.body.classList.contains("loading-details")
+
+    window.CharUtils.loadDetails()
+    expect(loading()).toBe(true)
+    expect(document.body.classList.contains("waits-for-data")).toBe(false)
+    Worker.mock.results[0].value.onerror()
+    expect(loading()).toBe(false)
+
+    const ready = window.CharUtils.loadDetails()
+    expect(loading()).toBe(true)
+    Worker.mock.results[1].value.onmessage({ data: null })
+    await ready
+    expect(loading()).toBe(false)
+    parse.mockRestore()
+})
+
 describe("CharUtils.loadRumble", () => {
     it("is ready after the last part and tries again after an error", async () => {
         const { rumble, CharUtils } = window

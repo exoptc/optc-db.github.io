@@ -677,9 +677,12 @@
 
 	// `window.matchers` keeps the options of the last search, so only the given one may stay on.
 	var withOption = function (matcher, option) {
+		if (!matcher.submatchers) return matcher;
+		// Effect icons only need the main match. Keep the submatcher path for its regex cache.
+		if (!option) return { ...matcher, submatchers: [] };
 		return Object.assign({}, matcher, {
-			submatchers: matcher.submatchers && matcher.submatchers.map(function (submatcher) {
-				return Object.assign({}, submatcher, { param: !!option && submatcher.description === option });
+			submatchers: matcher.submatchers.map(function (submatcher) {
+				return Object.assign({}, submatcher, { param: submatcher.description === option });
 			}),
 		});
 	};

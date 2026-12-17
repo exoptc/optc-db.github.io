@@ -528,6 +528,7 @@ var createLoader = function (name, label, prepare) {
         if (isWaiting) document.body.classList.add('waits-for-data');
         if (!worker) {
             worker = new Worker('js/data-worker.js?' + name);
+            document.body.classList.add('loading-' + name);
             worker.onmessage = function (e) {
                 if (e.data) {
                     e.data.forEach(function (entry) { window[name][entry[0]] = entry[1]; });
@@ -536,12 +537,12 @@ var createLoader = function (name, label, prepare) {
                 worker.terminate();
                 if (prepare) prepare();
                 CharUtils[name + 'Loaded'] = true;
-                document.body.classList.remove('waits-for-data');
+                document.body.classList.remove('waits-for-data', 'loading-' + name);
                 finish();
             };
             worker.onerror = function () {
                 worker = null; // The next one who asks tries again.
-                document.body.classList.remove('waits-for-data');
+                document.body.classList.remove('waits-for-data', 'loading-' + name);
                 noty({ text: 'Could not load the ' + label + '. Please try again.', timeout: 5000, type: 'error', layout: 'topRight', theme: 'relax' });
             };
         }

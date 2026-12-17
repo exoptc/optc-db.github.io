@@ -54,6 +54,12 @@
         <i class="material-icons" ng-if="::!part.icon">sell</i><span class="switch-icon" ng-if="::part.icon" ng-bind-html="::(part.icon | icon)"></span><span>{{::part.label}}</span>
     </button>
 
+    <button type="button" id="crewToggle" class="tool" ng-if="::!$root.classic" ng-class="{ active: $root.crew.open }" ng-click="$root.crew.toggle()"
+        aria-expanded="{{$root.crew.open}}" title="Build and check your crew">
+        <span class="crew-icon" aria-hidden="true"></span><span>Crew</span>
+        <span class="filter-section-badge" ng-if="$root.crew.size" title="Characters in the crew">{{$root.crew.size}}</span>
+    </button>
+
     <button type="button" class="tool" ng-if="::$root.classic" ng-click="$parent.query = getRandChar();" title="Random character">
         <i class="material-icons">shuffle</i>
     </button>
@@ -73,16 +79,6 @@
     </a>
 
     <a class="btn btn-icon tool" title="Discord" target="_blank" href="https://discord.gg/xhKT87vKX7" style="background-image: url('https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/66e3d80db9971f10a9757c99_Symbol.svg'); background-repeat: no-repeat; background-position: center; background-size: 70%;"><span class="phone-only">Discord</span></a>
-
-    <button type="button" id="crewToggle" class="tool" ng-if="::!$root.classic" ng-class="{ active: $root.crew.open }" ng-click="$root.crew.toggle()"
-        aria-expanded="{{$root.crew.open}}" title="Crew check (experimental)">
-        <svg class="crew-icon" viewBox="0 0 16 24" aria-hidden="true">
-            <circle cx="4" cy="4" r="3.4" /><circle cx="12" cy="4" r="3.4" />
-            <circle cx="4" cy="12" r="3.4" /><circle cx="12" cy="12" r="3.4" />
-            <circle cx="4" cy="20" r="3.4" /><circle cx="12" cy="20" r="3.4" />
-        </svg><span>Crew</span>
-        <span class="filter-section-badge" ng-if="$root.crew.size" title="Characters in the crew">{{$root.crew.size}}</span>
-    </button>
 
     <button type="button" id="designToggle" class="tool" ng-click="toggleDesign()"
         title="{{::$root.classic ? 'Try the new design with icons' : 'Back to the old design'}}">
@@ -109,6 +105,7 @@
 
 <div id="tableContainer" ng-class="{ 'show-tags': $root.shownParts.tags }">
     <character-table></character-table>
+    <div class="data-status ability-status" role="status" ng-if="::!$root.classic">Loading abilities…</div>
     <div class="no-characters" role="status" ng-if="table.data.length === 0">
         <!-- With `src` it would load without being shown. -->
         <img ng-src="../api/images/common/ghosts.png" alt="">

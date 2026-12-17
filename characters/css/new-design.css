@@ -451,7 +451,7 @@
 }
 
 /* Switched on or off has to be visible at a glance. */
-#queryContainer > :is(.list-switch, #crewToggle, .fuzzy-toggle):not(.active) {
+#queryContainer > :is(.list-switch, .fuzzy-toggle):not(.active) {
     color: var(--text-secondary);
 }
 
@@ -482,6 +482,41 @@
     opacity: 0.6;
 }
 
+#queryContainer > #crewToggle {
+    position: relative;
+    border: 2px solid #e7aa3e;
+    background: linear-gradient(#ffe49b, #f8b640);
+    color: #382008;
+    box-shadow: inset 0 1px #fff3cc, 0 2px 0 #97511b;
+}
+
+#queryContainer > #crewToggle.active {
+    background: #402d22;
+    color: #ffda7e;
+    box-shadow: inset 0 2px 4px #211209;
+}
+
+#crewToggle > .crew-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: url("../../api/images/common/icons/section-pve.png") center 21% / 157% auto;
+    box-shadow: 0 0 0 1px #935916;
+}
+
+#queryContainer > #crewToggle > .filter-section-badge {
+    position: absolute;
+    top: -6px;
+    right: -5px;
+    background: #a42621;
+    color: #fff;
+    border: 1px solid #ffda7e;
+}
+
+@media (hover: hover) {
+    #crewToggle:hover { filter: brightness(1.12); }
+}
+
 /* What the list shows: one group of switches as high as the search box, apart from the other tools. */
 @media (min-width: 769px) {
     #queryContainer > .list-switch {
@@ -499,8 +534,15 @@
     }
 
     #queryContainer > .list-switch.last {
-        margin-right: 16px;
+        margin-right: 8px;
         border-radius: 0 20px 20px 0;
+    }
+
+    #queryContainer > #crewToggle {
+        height: 40px;
+        padding: 0 14px 0 5px;
+        margin: 0 16px 0 0;
+        border-radius: 20px;
     }
 
     #queryContainer > .list-switch.first.last {
@@ -552,21 +594,34 @@
     }
 
     #queryContainer > #picker {
-        flex-basis: calc(100% - 350px);
+        flex-basis: calc(100% - 450px);
     }
 
-    #queryContainer > .list-switch.last {
+    #queryContainer > #crewToggle {
         margin-right: 0;
-    }
-
-    #queryContainer > .list-switch.last + .tool {
-        margin-left: 0;
     }
 }
 
-@media (min-width: 769px) and (max-width: 899px) {
+@media (min-width: 769px) and (max-width: 999px) {
     .list-switch::after {
         display: none;
+    }
+
+    #queryContainer > #picker {
+        flex-basis: calc(100% - 330px);
+        padding-right: 40px;
+    }
+
+    #queryContainer > #clearQuery {
+        width: 38px;
+        margin: 0 2px 0 -40px;
+    }
+
+    /* Keep the count on the tools row so the search still has room. */
+    #queryContainer > .search-count,
+    #queryContainer:not(:has(> #clearQuery)) > .search-count {
+        order: 1;
+        margin-left: auto;
     }
 }
 

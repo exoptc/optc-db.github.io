@@ -39,7 +39,10 @@
 						(expanded[id] ? 'Show less' : 'Show ' + titles.length + ' more') + '">' + (expanded[id] ? 'less' : '+' + titles.length) + '</button>';
 				};
 
-				var getIconList = function(icons, max, id) {
+				var getIconList = function(id, target, max) {
+					if (!CharUtils.detailsLoaded) return '<span class="ability-ghost" aria-hidden="true"></span>';
+					var icons = getAbilityIcons(id, target);
+					if (!icons.length) return '';
 					var shown = icons.length > max ? icons.slice(0, max - 1) : icons;
 					return '<div class="ability-icons">' + (expanded[id] ? icons : shown).map(function(item) {
 						return '<span title="' + item.title + '">' + (item.icon ? Utils.getIcon(item.icon) + '<span class="icon-name">' + item.title + '</span>' : item.text) + '</span>';
@@ -80,6 +83,7 @@
 
 				// One line of tags. About 5px per letter, a wrong guess only shortens the pills.
 				var getTagList = function(id, width) {
+					if (!$rootScope.shownParts.tags) return '';
 					var tags = Utils.getUnitTags(id);
 					var getWidth = function(tag) { return tag.length * 5 + 13; };
 					var total = tags.reduce(function(sum, tag) { return sum + getWidth(tag); }, 0);
@@ -102,11 +106,11 @@
 
 				// Cards have no columns: a line of icons for each part that is switched on.
 				var getAbilityLines = function(id, width) {
-					if (rumbleView || !CharUtils.detailsLoaded) return '';
+					if (rumbleView) return '';
 					return scope.listParts.slice(1).map(function(part) {
-						var icons = $rootScope.shownParts[part.field] ? getAbilityIcons(id, part.field) : [];
-						return icons.length ? '<div class="unit-abilities icons-only" title="' + part.label + '">' + Utils.getIcon(part.icon) +
-							getIconList(icons, Math.floor((width - 31) / 25), id) + '</div>' : '';
+						if (!$rootScope.shownParts[part.field]) return '';
+						var icons = getIconList(id, part.field, Math.floor((width - 31) / 25));
+						return icons ? '<div class="unit-abilities icons-only" title="' + part.label + '">' + Utils.getIcon(part.icon) + icons + '</div>' : '';
 					}).join('');
 				};
 
@@ -123,7 +127,7 @@
 						minWidth: iconsPerLine * 25 + 9,
 						formatter: function(cell) {
 							var id = parseInt(cell.getData().col0, 10);
-							return CharUtils.detailsLoaded ? getIconList(getAbilityIcons(id, target), 2 * iconsPerLine, id) : '';
+							return getIconList(id, target, 2 * iconsPerLine);
 						}
 					};
 				};
@@ -436,6 +440,7 @@
 					var updateTags = function() {
 						clearTimeout(resizing);
 						resizing = setTimeout(function() {
+							if (!$rootScope.shownParts.tags) return;
 							var column = window.charTable.getColumn('col1');
 							if (!column || column.getWidth() === nameWidth) return;
 							nameWidth = column.getWidth();
@@ -479,7 +484,7 @@
 					// After the list is on the screen, which does not need them.
 					requestAnimationFrame(function() { setTimeout(CharUtils.loadDetails); });
 					if (!classic) CharUtils.detailsReady.then(function() {
-						if (!showsCards() || $rootScope.shownParts.special || $rootScope.shownParts.captain) window.charTable.getRows().forEach(function(row) { row.reformat(); });
+						if (rumbleView || $rootScope.shownParts.special || $rootScope.shownParts.captain) window.charTable.getRows().forEach(function(row) { row.reformat(); });
 					});
 
 					function showRows(rows) {

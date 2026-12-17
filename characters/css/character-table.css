@@ -122,7 +122,43 @@
     object-fit: contain;
 }
 
+/* Keep the space of one line of icons while the ability texts load. */
+.loading-details .ability-ghost {
+    display: block;
+    width: 75px;
+    height: 20px;
+    background: radial-gradient(circle, currentColor 9px, transparent 10px) 0 0 / 25px 20px;
+    opacity: 0.18;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .loading-details .ability-ghost {
+        animation: ability-pulse 1s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes ability-pulse {
+    to { opacity: 0.32; }
+}
+
+.loading-details:not(.waits-for-data) #tableContainer:has(.ability-ghost) > .ability-status {
+    display: block;
+    position: absolute;
+    top: auto;
+    bottom: 12px;
+    padding-left: 64px;
+    white-space: nowrap;
+    background: var(--bg-secondary) url("../../api/images/common/ghosts.png") no-repeat 10px center / 46px auto;
+    color: var(--text-primary);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
 @media (max-width: 768px) {
+    body:not(.loading-details) .unit-abilities:has(.ability-ghost) {
+        display: none;
+    }
+
     #tabulator-table .tabulator-cell {
         padding: 2px 6px;
     }
