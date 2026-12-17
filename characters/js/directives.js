@@ -8,6 +8,17 @@
 	 * Directives *
 	 **************/
 
+	directives.suggestionScroll = function () {
+		return function (scope, element) {
+			var list = element[0];
+			scope.$watch("query", function () { list.scrollTop = 0; });
+			scope.$watch("active", function (index) {
+				var row = list.children[index];
+				if (row) row.scrollIntoView({ block: "nearest" });
+			});
+		};
+	};
+
 	directives.crewResult = function () {
 		return {
 			restrict: "C",

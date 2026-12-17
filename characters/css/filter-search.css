@@ -3,7 +3,9 @@
     display: block;
     max-width: calc(100vw - 16px);
     padding: 4px 0;
-    overflow: hidden;
+    max-height: min(360px, 65vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background: var(--bg-secondary);
     border: 1px solid var(--border-tertiary);
     box-shadow: var(--elevation-2);
@@ -37,6 +39,7 @@
 /* The abilities that have this filter, each one can be picked. */
 .suggestion-areas {
     display: flex;
+    align-items: center;
     flex: 1 0 auto;
     justify-content: flex-end;
     gap: 4px;
@@ -123,7 +126,9 @@
     #queryContainer:has(.filter-suggestions:not(.ng-hide)) ~ #tableContainer > .no-characters {
         justify-content: flex-start;
     }
+}
 
+@media (max-width: 1024px) {
     .filter-suggestions > li {
         flex-wrap: wrap;
     }

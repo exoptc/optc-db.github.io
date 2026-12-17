@@ -634,7 +634,8 @@
 }
 
 .filter-suggestions {
-    min-width: min(620px, 100vw - 16px);
+    min-width: min(620px, 100% - 18px);
+    max-width: calc(100% - 18px);
     margin-top: 8px;
     padding: 6px;
     border-radius: 14px;

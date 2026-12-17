@@ -44,12 +44,29 @@
         }, 300);
       }
 
+      function otherSource(matcher, state) {
+        var crew = $rootScope.crew;
+        if (!state.fromReplace || !crew || crew.swapping === null) return;
+        var role = crew.swapping < 2 ? 'captain' : 'sailor';
+        if (matcher.target !== 'special' && matcher.target !== role) return;
+        var other = matcher.target === 'special' ? role : 'special';
+        // Only reuse the options when both sources share the same matcher definition.
+        if (matcher.targets.includes(other)) return other;
+      }
+
       // A filter can change before the delayed URL update catches up with the input.
       function updateSearch() {
         $rootScope.table.parameters = CharUtils.generateSearchParameters(
           $scope.query,
           jQuery.extend({}, $rootScope.filters)
         );
+        var params = $rootScope.table.parameters;
+        if (!params || !params.filters) return;
+        params.filters.custom.forEach(function (matcher) {
+          var state = $rootScope.filters.custom[matcher.target][matcher.group].matchers[matcher.name];
+          var other = otherSource(matcher, state);
+          if (other) matcher.alternative = { ...matcher, target: other };
+        });
       }
 
       $scope.$watch("query", function (query) {
@@ -247,9 +264,12 @@
             Object.keys(filters.custom[target][group].matchers || {}).forEach(function (name) {
               var matcher = filters.custom[target][group].matchers[name];
               if (matcher.enabled) {
-                var options = describeSubfilters(window.matchers[target][group][name], matcher);
-                active.push({ id: 'custom-' + target + '-' + group + '-' + name, category: 'custom', target: target, group: group, name: name, label: target + ': ' + name + (options ? ' (' + options + ')' : '') });
-              }
+                var definition = window.matchers[target][group][name];
+                var options = describeSubfilters(definition, matcher);
+                var other = otherSource(definition, matcher);
+                var source = other ? target + ' or ' + other : target;
+                active.push({ id: 'custom-' + target + '-' + group + '-' + name, category: 'custom', target: target, group: group, name: name, label: source + ': ' + name + (options ? ' (' + options + ')' : '') });
+              } else if (matcher.fromReplace) delete matcher.fromReplace;
             });
           });
         });
