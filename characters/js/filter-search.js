@@ -62,12 +62,12 @@ FilterSearch.buildIndex = function() {
     var optionNames = new Set(TYPES.concat(window.availableClasses));
     Object.keys(AREAS).forEach(function(target, i) {
         Object.values(window.matchers[target]).flatMap(Object.values).forEach(function(matcher) {
-            var addMatcher = function(name, option, context) {
+            var addMatcher = function(name, option, context, stage) {
                 add({
-                    area: AREAS[target], name: name,
+                    area: AREAS[target] + (stage ? ' · ' + stage + ' Stage' : ''), name: name, stage: stage,
                     icon: Utils.getFilterIcon(matcher.group, matcher.name) || Utils.getFilterIcon(matcher.group),
                     target: target, group: matcher.group, matcher: matcher.name, option: option,
-                    optionWords: option === undefined ? null : getWords(matcher.submatchers[option].description)
+                    optionWords: option === undefined || stage ? null : getWords(matcher.submatchers[option].description)
                 }, i + 1, context);
             };
             addMatcher(matcher.name);
@@ -75,6 +75,8 @@ FilterSearch.buildIndex = function() {
             var submatchers = matcher.submatchers || [ ], context = '';
             submatchers.forEach(function(submatcher, j) {
                 if (submatcher.type == 'separator') context = submatcher.description;
+                if (matcher.group === 'Auto+' && submatcher.type === 'option')
+                    return addMatcher(matcher.name, j, context, submatcher.description);
                 if (submatcher.type != 'option' || !optionNames.has(submatcher.description)) return;
                 // "STR" can be there twice, e.g. below "From orbs:" and "To orbs:".
                 var ambiguous = submatchers.some(function(other, k) {
@@ -118,7 +120,7 @@ var matchWord = function(index, word) {
  * @returns {Object[][]} The best filters that match every word of the query, in any order. One list per filter with
  * its entry for each ability that has it, e.g. Captain and Special.
  */
-FilterSearch.search = function(index, query) {
+FilterSearch.search = function(index, query, limit = MAX_SUGGESTIONS) {
     // Operators ("type:str", "cost>20") and IDs only belong to the table search.
     if (/[<>=]|\S:\S/.test(query) || /^\s*\d+\s*$/.test(query)) return [ ];
 
@@ -171,7 +173,7 @@ FilterSearch.search = function(index, query) {
         if (!filters.has(key)) filters.set(key, [ ]);
         filters.get(key).push(result.entry);
     });
-    return Array.from(filters.values()).slice(0, MAX_SUGGESTIONS);
+    return Array.from(filters.values()).slice(0, limit);
 };
 
 /**
@@ -192,6 +194,9 @@ FilterSearch.apply = function(filters, entry) {
     if (!state.enabled) (state.submatchers || [ ]).forEach(function(submatcher) { delete submatcher.param; });
     state.enabled = true;
     state.submatchersOpen = true;
+    // Replace supplies indexed parameters. Picker suggestions and manual filters stay source-specific.
+    if (entry.params && /^Reduce /.test(entry.group)) state.fromReplace = true;
+    else delete state.fromReplace;
 
     var submatchers = window.matchers[entry.target][entry.group][entry.matcher].submatchers;
     if (entry.multiplier) {
@@ -215,7 +220,7 @@ angular.module('optc').run(function($rootScope, $timeout) {
 
     $rootScope.suggestFilters = function(query) {
         if (!index) index = FilterSearch.buildIndex();
-        return FilterSearch.search(index, query);
+        return FilterSearch.search(index, query, Infinity);
     };
 
     // Opens the list again for the text in the search box, e.g. after a tap beside it has closed the list.

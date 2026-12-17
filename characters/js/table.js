@@ -1300,7 +1300,9 @@
       if (filters.custom.length > 0 && !window.details.hasOwnProperty(id))
         return false;
       for (var i = 0; i < filters.custom.length; ++i) {
-        if (!CharUtils.checkMatcher(filters.custom[i], id)) return false;
+        var matcher = filters.custom[i];
+        if (CharUtils.checkMatcher(matcher, id)) continue;
+        if (!matcher.alternative || !CharUtils.checkMatcher(matcher.alternative, id)) return false;
       }
       // filter by character log
       if (filters.noLog && characterLog.hasOwnProperty(id)) return false;

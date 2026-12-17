@@ -118,7 +118,7 @@
 <!-- Like the default popup of uib-typeahead, but a list that opens below a resting mouse selects nothing: Enter would
      apply it. No one-time bindings for the texts, the rows are reused for the next query. -->
 <script id="filter-suggestions.html" type="text/ng-template">
-    <ul class="dropdown-menu filter-suggestions" ng-show="isOpen() && !moveInProgress" role="listbox" aria-label="Matching filters"
+    <ul class="dropdown-menu filter-suggestions" suggestion-scroll ng-show="isOpen() && !moveInProgress" role="listbox" aria-label="Matching filters"
         ng-style="{ top: position().top + 'px', left: position().left + 'px' }">
         <li ng-repeat="match in matches track by $index" id="{{::match.id}}" role="option" aria-selected="{{isActive($index)}}"
             ng-class="{ active: isActive($index) }" ng-click="selectMatch($index)"
@@ -129,7 +129,8 @@
             <span class="suggestion-group" ng-if="match.model[0].group && match.model[0].group != 'Uncategorized'">{{match.model[0].group}}</span>
             <!-- The click goes on to the row, which applies the chosen one. A click beside them and Enter on a selected row take the first. -->
             <span class="suggestion-areas">
-                <span class="suggestion-area" ng-repeat="entry in match.model" ng-click="match.model.chosen = entry">{{entry.area}}</span>
+                <span class="suggestion-group" ng-repeat-start="entry in match.model" ng-if="entry.stage && ($first || !match.model[$index - 1].stage)">Stage</span>
+                <span class="suggestion-area" ng-repeat-end ng-click="match.model.chosen = entry" title="{{entry.area}}">{{entry.stage || entry.area}}</span>
             </span>
         </li>
     </ul>
