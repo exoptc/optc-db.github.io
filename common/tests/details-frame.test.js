@@ -28,7 +28,7 @@ require("../../characters/js/controllers")
 
 const getFrame = id => {
     const $scope = { $watch: () => { } }
-    controllers.DetailsCtrl($scope, { toggleModalTheme: () => { } }, {}, { id, previous: [] })
+    controllers.DetailsCtrl($scope, { }, {}, { id, previous: [] })
     return $scope.frame
 }
 

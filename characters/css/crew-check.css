@@ -94,6 +94,26 @@
         position: relative;
     }
 
+    #crewPanel:has(> .rumble-slots) {
+        height: clamp(90px, var(--crew-height, 354px), 70vh);
+        padding-top: 14px; /* below the handle */
+    }
+
+    #crewPanel > .rumble-slots {
+        --slot: 46px;
+    }
+
+    /* The names next to the slots leave more room for the result. */
+    #crewPanel > .rumble-slots > .crew-row {
+        grid: var(--slot) / 30px;
+        grid-auto-flow: column;
+        align-items: center;
+    }
+
+    #crewPanel :is(.rumble-slots .crew-slot, .crew-cost) {
+        grid-row: 1;
+    }
+
     #crewPanel .crew-resize {
         top: -14px;
         left: calc(50% - 32px);
@@ -117,6 +137,88 @@
     padding: 4px 4px 0 0;
     overflow-y: auto;
     scrollbar-width: none;
+}
+
+/* Which team the slots show in Rumble. */
+.crew-team {
+    display: flex;
+}
+
+#crewPanel .crew-team > button {
+    min-height: 28px;
+    padding: 0 12px;
+    font-weight: bold;
+}
+
+#crewPanel .crew-team > button:first-child {
+    border-radius: 4px 0 0 4px;
+}
+
+#crewPanel .crew-team > button:last-child {
+    border-left: none;
+    border-radius: 0 4px 4px 0;
+}
+
+#crewPanel .crew-team > button[aria-pressed="true"] {
+    background: var(--row-wood);
+    color: var(--row-gold);
+}
+
+.crew-row {
+    display: contents;
+}
+
+/* As in the game: five on the field in a row, next to them or below the subs and what all of them cost. */
+#crewPanel:has(> .rumble-slots) {
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* A height from the other view, where the slots are next to the results, would leave no room for them. */
+#crewPanel:has(> .rumble-slots):has(.crew-totals, .crew-member) {
+    min-height: min(330px, 70vh);
+}
+
+.rumble-slots {
+    --slot: 50px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+}
+
+.rumble-slots > .crew-row {
+    display: grid;
+    grid: 14px var(--slot) / auto-flow;
+    gap: 2px 6px;
+}
+
+.crew-row-name {
+    font-size: 11px;
+    line-height: 14px;
+}
+
+.rumble-slots .crew-slot, .crew-cost {
+    grid-row: 2;
+}
+
+.crew-cost {
+    min-width: 40px;
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 13px;
+    text-align: center;
+}
+
+.crew-cost > strong {
+    display: block;
+    color: var(--text-primary);
+    font-size: 18px;
+    line-height: 20px;
+}
+
+.crew-cost.missing > strong {
+    color: #e0554d;
 }
 
 .crew-slot {
@@ -206,6 +308,7 @@
 .crew-result {
     flex: 1;
     min-width: 0;
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
 }
@@ -278,15 +381,15 @@
 
 /* Three levels: the character on wood, its conditions in rows with the same columns, and who helps or is missing as small labels.
    Only what is left to do has a color, so it is the first thing to see. */
-.crew-result .met, .crew-result .likely, .crew-result .missing, .crew-result .unsure, .crew-result .inactive {
+.crew-result :is(.met, .likely, .missing, .unsure, .inactive, .always, .temporary, .nobody) {
     --status: var(--text-secondary);
 }
 
-.crew-result .met {
+.crew-result :is(.met, .always) {
     --status: #2e9e4f;
 }
 
-.crew-result .likely {
+.crew-result :is(.likely, .temporary) {
     --status: #3f97b5;
 }
 
@@ -294,7 +397,7 @@
     --status: #e0554d;
 }
 
-.crew-result .unsure {
+.crew-result :is(.unsure, .nobody) {
     --status: #c98a00;
 }
 
@@ -366,7 +469,7 @@
     border-top: 1px solid color-mix(in srgb, var(--border-color) 60%, transparent);
 }
 
-.crew-result :is(.crew-condition, .crew-boost):is(.missing, .unsure) {
+.crew-result :is(.crew-condition, .crew-boost):is(.missing, .unsure, .nobody) {
     border-left-color: var(--status);
     background: color-mix(in srgb, var(--status) 12%, transparent);
 }
@@ -550,6 +653,144 @@
     font-size: 18px;
 }
 
+/* Who ends up with how many levels. */
+.crew-totals {
+    width: 100%;
+    margin-top: 8px;
+    border: 1px solid var(--border-color);
+    table-layout: fixed;
+    text-align: center;
+}
+
+.crew-totals > caption {
+    padding: 4px 0;
+    caption-side: top;
+    color: var(--row-gold);
+    font-weight: bold;
+}
+
+.crew-totals tr:first-child {
+    background: var(--row-wood);
+}
+
+.crew-totals tr + tr {
+    border-top: 1px solid var(--border-color);
+}
+
+.crew-totals :is(th, td) {
+    padding: 2px 1px;
+    text-align: center;
+}
+
+.crew-totals :is(th, td):first-child {
+    width: 34px;
+}
+
+.crew-totals img {
+    max-width: 100%;
+    height: 28px;
+    margin: 0;
+    object-fit: contain;
+}
+
+.crew-totals .sub-cell {
+    opacity: 0.75;
+}
+
+.crew-totals :not(.sub-cell) + .sub-cell {
+    border-left: 2px solid var(--border-color);
+}
+
+#crewPanel .crew-totals button {
+    width: 100%;
+    min-height: 34px;
+    padding: 0;
+    border-color: transparent;
+    background: none;
+    line-height: 15px;
+}
+
+.crew-totals td > button > .material-icons {
+    display: block;
+    color: var(--row-gold);
+    font-size: 20px;
+}
+
+#crewPanel .crew-totals button:hover {
+    border-color: var(--accent-blue);
+}
+
+.crew-totals strong {
+    display: block;
+    font-size: 16px;
+}
+
+.crew-totals small {
+    display: inline-block;
+    margin: 0 2px;
+    color: #3f97b5;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.crew-totals .crew-less {
+    color: #e0554d;
+}
+
+.crew-overview :is(th, td):nth-child(3) {
+    width: 60px;
+}
+
+.crew-fighters {
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+}
+
+.crew-overview .crew-fighters > img {
+    min-width: 0;
+    height: auto;
+    width: 26px;
+}
+
+.crew-overview strong {
+    font-weight: normal;
+}
+
+.crew-overview .crew-ahead strong {
+    font-size: 20px;
+    font-weight: bold;
+    line-height: 20px;
+}
+
+.crew-lead {
+    color: var(--status, var(--text-secondary));
+    font-size: 15px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.crew-lead > .material-icons {
+    font-size: 16px;
+    vertical-align: -3px;
+}
+
+.crew-targets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+}
+
+.crew-targets > .crew-list {
+    min-height: 0;
+}
+
+.crew-condition .crew-buff .game-icon {
+    height: 20px;
+    margin: 0;
+}
+
 .crew-list > button {
     min-height: 34px;
     padding: 0 10px;
@@ -698,6 +939,96 @@
     opacity: 0.35;
 }
 
+.crew-tabs .material-icons {
+    font-size: 22px;
+    vertical-align: middle;
+}
+
+#crewPanel .crew-who > button {
+    width: 44px;
+    height: 44px;
+    padding: 2px;
+    border-width: 2px;
+}
+
+.crew-who > button {
+    position: relative;
+}
+
+.crew-who img {
+    width: 100%;
+}
+
+.crew-who .crew-gone > img {
+    opacity: 0.4;
+}
+
+/* Somebody else is there now. */
+.crew-who .material-icons {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    border-radius: 4px 0 4px 0;
+    background: var(--row-wood);
+    color: var(--row-gold);
+    font-size: 16px;
+}
+
+#crewPanel .crew-who > [aria-pressed="true"] {
+    border-color: var(--row-gold);
+}
+
+.crew-who + .crew-member {
+    margin-top: 8px;
+}
+
+.crew-needs-hint {
+    margin: 0;
+    padding: 6px 8px 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.crew-needs {
+    padding: 6px 8px;
+}
+
+#crewPanel .crew-needs > .crew-buff {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 34px;
+    padding: 0 8px;
+    border: 1px solid var(--status, var(--text-secondary));
+}
+
+.crew-needs .game-icon {
+    height: 22px;
+    margin: 0;
+}
+
+.crew-needs .material-icons {
+    font-size: 18px;
+}
+
+/* Others in the crew have it too, or it does not matter much. */
+#crewPanel .crew-needs > .crew-spare {
+    border-style: dashed;
+}
+
+.crew-needs > .crew-spare[aria-pressed="false"] {
+    opacity: 0.6;
+}
+
+#crewPanel .crew-needs > [aria-pressed="true"] {
+    background: var(--row-wood);
+    color: var(--row-gold);
+}
+
+.crew-goal {
+    margin: 8px 0;
+}
+
 @media (max-width: 768px) {
     .crew-condition:has(> .crew-drop) {
         gap: 4px;
@@ -706,6 +1037,19 @@
 
     #crewPanel .crew-condition > .crew-drop {
         width: 28px;
+    }
+
+    /* All of them in one line. */
+    #crewPanel .crew-who {
+        flex-wrap: nowrap;
+        gap: 2px;
+    }
+
+    #crewPanel .crew-who > button {
+        flex: 0 1 44px;
+        min-width: 0;
+        height: auto;
+        padding: 1px;
     }
 }
 

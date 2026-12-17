@@ -140,14 +140,10 @@
       };
 
       $scope.theme = $storage.get('optc-theme', 'dark');
-      $scope.modalTheme = $storage.get('optc-modal-theme', 'light');
-
-      $rootScope.modalTheme = $scope.modalTheme;
-      $rootScope.toggleModalTheme = $scope.toggleModalTheme;
-      $rootScope.getModalThemeIcon = $scope.getModalThemeIcon;
-
       var applyTheme = function(theme, target) {
-        target.classList.remove('light-mode', 'dark-mode', 'frappe', 'macchiato');
+        target.classList.remove('light-mode', 'dark-mode', 'frappe', 'macchiato', 'modal-light', 'modal-dark', 'modal-frappe', 'modal-macchiato');
+        // The colors of the character details.
+        target.classList.add('modal-' + theme);
         if (theme === 'frappe') {
           target.classList.add('light-mode', 'frappe');
         } else if (theme === 'macchiato') {
@@ -160,9 +156,6 @@
       };
 
       applyTheme($scope.theme, document.documentElement);
-
-      document.documentElement.classList.remove('modal-dark', 'modal-light', 'modal-frappe', 'modal-macchiato');
-      document.documentElement.classList.add('modal-' + $scope.modalTheme);
 
       var themeCycle = ['light', 'frappe', 'macchiato', 'dark'];
       var themeIcons = {
@@ -180,23 +173,8 @@
         applyTheme($scope.theme, document.documentElement);
       };
 
-      $scope.toggleModalTheme = function() {
-        var modalCycle = ['light', 'frappe', 'macchiato', 'dark'];
-        var currentIndex = modalCycle.indexOf($scope.modalTheme);
-        var nextIndex = (currentIndex + 1) % modalCycle.length;
-        $scope.modalTheme = modalCycle[nextIndex];
-        $rootScope.modalTheme = $scope.modalTheme;
-        $storage.set('optc-modal-theme', $scope.modalTheme);
-        document.documentElement.classList.remove('modal-dark', 'modal-light', 'modal-frappe', 'modal-macchiato');
-        document.documentElement.classList.add('modal-' + $scope.modalTheme);
-      };
-
       $scope.getThemeIcon = function() {
         return themeIcons[$scope.theme] || 'dark_mode';
-      };
-
-      $scope.getModalThemeIcon = function() {
-        return themeIcons[$scope.modalTheme] || 'light_mode';
       };
 
       // Options and values set inside an ability filter, e.g. "Free Spirit, Turns: 3".
@@ -715,37 +693,6 @@
       $storage,
       $http
     ) {
-      // Fallback: If modal theme functions don't exist on rootScope (MainCtrl wasn't run), initialize them
-      if (!$rootScope.toggleModalTheme) {
-var themeCycle = ['light', 'frappe', 'macchiato', 'dark'];
-        var themeIcons = {
-          'dark': 'dark_mode',
-          'light': 'light_mode',
-          'frappe': 'brightness_medium',
-          'macchiato': 'nightlight_round'
-        };
-        $rootScope.modalTheme = $storage.get('optc-modal-theme', 'light');
-        document.documentElement.classList.add('modal-' + $rootScope.modalTheme);
-
-        $rootScope.toggleModalTheme = function() {
-          var modalCycle = ['light', 'frappe', 'macchiato', 'dark'];
-          var currentIndex = modalCycle.indexOf($rootScope.modalTheme);
-          var nextIndex = (currentIndex + 1) % modalCycle.length;
-          $rootScope.modalTheme = modalCycle[nextIndex];
-          $storage.set('optc-modal-theme', $rootScope.modalTheme);
-          document.documentElement.classList.remove('modal-dark', 'modal-light', 'modal-frappe', 'modal-macchiato');
-          document.documentElement.classList.add('modal-' + $rootScope.modalTheme);
-        };
-
-        $rootScope.getModalThemeIcon = function() {
-          return themeIcons[$rootScope.modalTheme] || 'light_mode';
-        };
-      }
-
-      // Expose to scope for template
-      $scope.modalTheme = $rootScope.modalTheme;
-      $scope.toggleModalTheme = $rootScope.toggleModalTheme;
-      $scope.getModalThemeIcon = $rootScope.getModalThemeIcon;
       $scope.characterLog = $rootScope.characterLog;
       $scope.checkLog = $rootScope.checkLog;
 

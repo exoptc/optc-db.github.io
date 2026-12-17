@@ -519,6 +519,30 @@
     order: 1;
 }
 
+/* Phones have their own header, see index.css. */
+@media (min-width: 769px) {
+    .modal-header {
+        position: relative;
+    }
+
+    .header-buttons-left {
+        display: block;
+        position: absolute;
+        top: 50%;
+        left: 8px;
+        transform: translateY(-50%);
+    }
+
+    .header-buttons-left > .close-button {
+        display: flex;
+        padding: 3px;
+    }
+
+    .header-buttons-left > .back-button {
+        display: none;
+    }
+}
+
 @media (min-width: 900px) {
     .modal-wrapper {
         width: min(1320px, 100vw - 140px);

@@ -45,7 +45,7 @@ const getHelpers = (name, crew, supports = []) => DebuffCheck.getHelpers(name, c
 
 describe("Debuff check", () => {
     test("reads the turns that a text removes", () => {
-        const getTurns = DebuffCheck.getTurns
+        const getTurns = (text, name, source = "special") => DebuffCheck.getTurns(text, name, source)
 
         expect(getTurns("Reduces enemies' Percent Damage Reduction and Threshold Damage Reduction duration by 5 turns", "Threshold Damage Reduction")).toBe(5)
         expect(getTurns("Reduces Bind duration completely.", "Bind")).toBe(Infinity)
@@ -54,6 +54,9 @@ describe("Debuff check", () => {
         // The others still have it.
         expect(getTurns("Reduces Special Bind duration by 7 turns on this character.", "Special Bind")).toBe(0)
         expect(getTurns("Reduces Bind duration completely for one character.", "Bind")).toBe(0)
+        // Each source has its own filters, there is none for this one.
+        expect(getTurns("Makes crew immune to Blow Away, and reduces Special Bind duration by 10 turns.", "Blow Away", "captain")).toBe(0)
+        expect(getTurns("Reduce Ship Bind duration by 5 turns", "Ship Bind", "potential")).toBe(5)
         expect(getTurns("Reduces Bind duration by 5 turns, and reduces Slot Bind duration by 5 turns on this character.", "Bind")).toBe(5)
     })
 

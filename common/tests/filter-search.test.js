@@ -148,6 +148,12 @@ describe("FilterSearch.apply", () => {
         expect(submatchers[getOption("All enemies")].param).toBe(true)
     })
 
+    it("sets params by their index", () => {
+        const filters = buildFilters()
+        FilterSearch.apply(filters, { target: "special", group: "Reduce Status Effects", matcher: "ATK DOWN", params: { 0: "6" } })
+        expect(filters.custom.special["Reduce Status Effects"].matchers["ATK DOWN"]).toMatchObject({ enabled: true, submatchers: [{ param: "6" }] })
+    })
+
     it("sets the multiplier", () => {
         const filters = buildFilters()
         FilterSearch.apply(filters, { ...entry, option: undefined, multiplier: ">=8" })
