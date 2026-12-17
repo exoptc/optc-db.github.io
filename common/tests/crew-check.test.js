@@ -187,7 +187,7 @@ describe("Crew check", () => {
             const parameters = window.Utils.generateSearchParameters(search.query)
             const condition = { groups: [{ count: 1, kinds: [kind], unknown: [] }] }
             return ids.some(id => {
-                // The list also finds dual units by the types of their characters, which do not count in a crew.
+                // In the list either type matches. A PvE slot uses the selected type.
                 if (kind.field === "type" && window.units[id + "-1"] && window.units[id].class) return false
                 const found = [id, id + "-1", id + "-2"].some(key => window.units[key] && window.units[key].class &&
                     window.Utils.checkUnitMatchSearchParameters(window.units[key], parameters))
@@ -311,13 +311,31 @@ describe("Crew check", () => {
         expect(check(either, [NAMI]).status).toBe("met")
     })
 
-    test("a dual unit is one unit without a type", () => {
+    test("an unselected dual unit in Rumble stays one unit without a type", () => {
         const status = list => check({ special: `If your crew has ${list} characters, boosts ATK by 2x.` }, [4679]).status // Ace & Sabo, QCK and DEX
 
         expect(status("1+ [DEX]")).toBe("missing")
         expect(status("1+ [QCK]")).toBe("missing")
         expect(status("1+ Portgas D. Ace")).toBe("met")
         expect(status("2+ Portgas D. Ace or Sabo")).toBe("missing")
+    })
+
+    test("a PvE dual unit has one switchable type and keeps both characters", () => {
+        const psy = CrewCheck.choosePve(4688)
+        const str = CrewCheck.getOther(psy)
+        expect([psy, str, CrewCheck.getOther(str)]).toEqual(["4688-1", "4688-2", psy])
+        expect(CrewCheck.choosePve(str)).toBe(str)
+        expect(CrewCheck.choose(4688)).toBe(4688)
+        const teach = id => CrewCheck.check([2400, 2402, 3145, id])[1].conditions[0]
+        expect(teach(psy)).toMatchObject({ status: "missing", groups: [{ have: 1 }] })
+        expect(teach(str)).toMatchObject({ status: "met", groups: [{ have: 2 }] })
+        for (const id of [psy, str]) {
+            expect(CrewCheck.isTarget("[PSY]", id)).toBe(id === psy)
+            expect(CrewCheck.isTarget("[STR]", id)).toBe(id === str)
+            expect(CrewCheck.isTarget("Hajrudin", id)).toBe(true)
+            expect(CrewCheck.isTarget("Stansen", id)).toBe(true)
+            expect(CrewCheck.getConditions(id)).toEqual(CrewCheck.getConditions(4688))
+        }
     })
 
     test("only the chosen character of a VS unit counts", () => {

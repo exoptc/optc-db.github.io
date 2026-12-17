@@ -27,8 +27,10 @@
                 <i class="material-icons">close</i>
             </button>
             <button type="button" class="crew-switch" ng-if="$root.crew.getOther($root.crew.slots[slot])" ng-click="$root.crew.switchCharacter(slot)"
-                title="Switch to {{$root.crew.getName($root.crew.getOther($root.crew.slots[slot]))}}"
-                aria-label="Switch to {{$root.crew.getName($root.crew.getOther($root.crew.slots[slot]))}}" ng-bind-html="'filter-vs' | icon"></button>
+                title="{{$root.crew.switchLabel($root.crew.slots[slot])}}" aria-label="{{$root.crew.switchLabel($root.crew.slots[slot])}}">
+                <i class="material-icons" ng-if="$root.crew.dualType($root.crew.slots[slot])">swap_horiz</i>
+                <span ng-if="!$root.crew.dualType($root.crew.slots[slot])" ng-bind-html="'filter-vs' | icon"></span>
+            </button>
             <button type="button" class="crew-support" ng-if="$root.crew.slots[slot] && slot !== 1 && !$root.crew.isRumble" ng-click="$root.crew.selectSupport(slot)"
                 ng-class="{ 'picking-support': $root.crew.picksSupport && $root.crew.picking === slot }"
                 title="{{$root.crew.supports[slot] ? 'Support: ' + $root.crew.getName($root.crew.supports[slot]) : 'Add a support'}}"
