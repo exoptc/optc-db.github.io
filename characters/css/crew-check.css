@@ -288,6 +288,11 @@
     padding: 0;
 }
 
+.crew-switch .material-icons {
+    font-size: 20px;
+    color: var(--row-gold);
+}
+
 .crew-switch .game-icon {
     width: 26px;
     height: 20px;

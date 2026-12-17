@@ -9,9 +9,14 @@ var normalize = function(name) { return Utils.normalizeText(name).toLowerCase().
 
 var flatten = function(value) { return [ ].concat.apply([ ], value); };
 
-// Of a VS unit only the character that the player has chosen is in the crew. Its ID is the one in `window.units`: "4529-2".
+// The suffix selects a character for VS and the starting type for a PvE dual unit.
 var getUnitId = CrewCheck.getUnitId = function(id) { return parseInt(id, 10); };
 var getCharacter = function(id) { return parseInt(String(id).split('-')[1], 10) || 0; };
+var dualType = function(id) {
+    return getCharacter(id) && window.units[getUnitId(id)]['class'] ? window.units[id].type : '';
+};
+
+CrewCheck.choosePve = function(id) { return window.units[id + '-1'] ? id + '-1' : id; };
 
 /** @returns {number|string} The first character of a VS unit, other units stay as they are */
 CrewCheck.choose = function(id) {
@@ -19,8 +24,12 @@ CrewCheck.choose = function(id) {
     return window.units[id + '-1'] && !window.units[id]['class'] ? id + '-1' : id;
 };
 
-/** @returns {string} The other character of a VS unit, empty for other units */
-CrewCheck.getOther = function(id) { return getCharacter(id) ? getUnitId(id) + '-' + (3 - getCharacter(id)) : ''; };
+/** @returns {string} The other VS character or dual type, empty if there is no choice */
+CrewCheck.getOther = function(id) {
+    if (!getCharacter(id)) return '';
+    var other = getUnitId(id) + '-' + (3 - getCharacter(id));
+    return !window.units[other] || dualType(id) === window.units[other].type ? '' : other;
+};
 
 // VS units list the families of both characters. What a unit with only one of them has tells which ones are its own.
 var getFamilies = function(id) {
@@ -35,15 +44,17 @@ var getFamilies = function(id) {
 
 var getDetails = function(id) {
     var details = Object.assign({ }, window.details[getUnitId(id)]), character = getCharacter(id);
-    if (character) Object.keys(details).forEach(function(key) { details[key] = details[key]?.['character' + character] || details[key]; });
+    if (character && !dualType(id)) Object.keys(details).forEach(function(key) { details[key] = details[key]?.['character' + character] || details[key]; });
     return details;
 };
 
 var traits = { };
 
-// What a condition can ask for. A dual unit is one unit with the classes, tags and names of both characters, but without a type.
+// Picking a dual type keeps the classes, tags and names of both characters.
 var getTraits = function(id) {
     if (traits[id]) return traits[id];
+    var type = dualType(id);
+    if (type) return traits[id] = Object.assign({ }, getTraits(getUnitId(id)), { type: [ type ] });
     var forms = [ id, id + '-1', id + '-2' ].map(function(key) { return window.units[key]; }).filter(Boolean);
     var collect = function(key) { return flatten(forms.map(function(form) { return form[key] || [ ]; })); };
     return traits[id] = {
@@ -642,9 +653,9 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
     // The view of the list decides which crew the panel shows.
     var MODES = {
         pve: { names: CrewCheck.SLOTS, rows: [ [ 1, 0, 2, 3, 4, 5 ] ], // on the screen, as in the game: the friend captain on the left
-            storage: 'crew', isLoaded: 'detailsLoaded', load: 'loadDetails' },
+            storage: 'crew', choose: CrewCheck.choosePve, isLoaded: 'detailsLoaded', load: 'loadDetails' },
         rumble: { names: RumbleCheck.SLOTS, rows: [ [ 0, 1, 2, 3, 4 ], [ 5, 6, 7 ] ],
-            storage: 'crewRumble', isLoaded: 'rumbleLoaded', load: 'loadRumble' }
+            storage: 'crewRumble', choose: CrewCheck.choose, isLoaded: 'rumbleLoaded', load: 'loadRumble' }
     };
     MODES.enemy = Object.assign({ }, MODES.rumble, { storage: 'crewEnemy' });
     var mode;
@@ -671,6 +682,7 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
     crew.debuffs = DebuffCheck.getDebuffs();
     crew.fight = $storage.get('crewFight', { stages: [ { number: 1, debuffs: [ ] } ] });
     crew.goal = $storage.get('crewGoal', null); // {slots, supports} before the first replacement
+    if (crew.goal) crew.goal.slots = crew.goal.slots.map(CrewCheck.choosePve);
     crew.swapping = null; // index of the slot that gets a replacement
     var setGoal = function(goal) {
         crew.goal = goal;
@@ -695,8 +707,16 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
         if (angular.equals(crew.goal, now)) setGoal(null);
         before = now;
     };
-    crew.getName = function(id) { return window.units[id].name; };
-    var getShortName = crew.getShortName = function(id) { return Utils.splitUnitName(window.units[id].name)[0]; };
+    crew.dualType = dualType;
+    crew.getName = function(id) {
+        var type = dualType(id);
+        return type ? window.units[getUnitId(id)].name + ' (' + type + ')' : window.units[id].name;
+    };
+    var getShortName = crew.getShortName = function(id) { return Utils.splitUnitName(crew.getName(id))[0]; };
+    crew.switchLabel = function(id) {
+        var other = CrewCheck.getOther(id), type = dualType(other);
+        return other ? 'Switch to ' + window.units[other].name + (type ? ' (' + type + ')' : '') : '';
+    };
     crew.getUnitId = getUnitId;
     crew.getOther = CrewCheck.getOther;
 
@@ -994,12 +1014,20 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
         setQuery('supports:' + getUnitId(crew.slots[slot]) + (filter ? ' ' + filter : ''));
     };
     crew.put = function(id, slot) {
-        crew.slots[slot] = CrewCheck.choose(id);
+        crew.slots[slot] = mode.choose(id);
         pick(null);
         update();
     };
     crew.switchCharacter = function(slot) {
         crew.slots[slot] = CrewCheck.getOther(crew.slots[slot]);
+        // Changing type is not a replacement, even while looking for one.
+        if (dualType(crew.slots[slot])) {
+            before.slots[slot] = crew.slots[slot];
+            if (crew.goal && getUnitId(crew.goal.slots[slot]) === getUnitId(crew.slots[slot])) {
+                crew.goal.slots[slot] = crew.slots[slot];
+                setGoal(crew.goal);
+            }
+        }
         update();
     };
     // Into the selected slot, otherwise into the next empty one.
@@ -1156,7 +1184,7 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
 
     var getStored = function(mode) {
         var stored = $storage.get(mode.storage, [ ]);
-        return mode.names.map(function(name, i) { return window.units[stored[i]] ? CrewCheck.choose(stored[i]) : null; });
+        return mode.names.map(function(name, i) { return window.units[stored[i]] ? mode.choose(stored[i]) : null; });
     };
     var setMode = function(next) {
         mode = next;
@@ -1307,7 +1335,8 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
             if (urls.length) element[0].src = urls.shift();
         });
         attributes.$observe('unitThumbnail', function(id) {
-            var paths = Utils.getThumbnailUrl(getCharacter(id) ? id : getUnitId(id), '..');
+            var type = dualType(id);
+            var paths = Utils.getThumbnailUrl(type ? getUnitId(id) + '-' + type : getCharacter(id) ? id : getUnitId(id), '..');
             urls = [ paths.jap, '../api/images/common/noimage.png' ];
             element[0].src = paths.glo;
         });
