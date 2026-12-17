@@ -598,13 +598,6 @@ input#burgerMenuState {
         flex-shrink: 0 !important;
     }
 
-    .header-buttons-right {
-        display: flex !important;
-        gap: 8px !important;
-        z-index: 1 !important;
-        flex-shrink: 0 !important;
-    }
-
     .header-title {
         position: absolute !important;
         left: 50% !important;
@@ -615,15 +608,13 @@ input#burgerMenuState {
         max-width: calc(100% - 160px) !important;
     }
 
-    .close-button,
-    .header-theme-btn {
+    .close-button {
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
     }
 
-    .close-button .material-icons,
-    .header-theme-btn .material-icons {
+    .close-button .material-icons {
         font-size: 18px !important;
     }
 
@@ -1640,8 +1631,7 @@ tr.preview td:nth-child(2) > a:after {
     border-bottom: 1px solid var(--border-color) !important;
 }
 
-.header-buttons-left,
-.header-buttons-right {
+.header-buttons-left {
     display: none;
 }
 
@@ -2430,51 +2420,11 @@ a { color: var(--link-color); }
     background: var(--bg-hover);
 }
 
-.quick-nav-sep {
-    height: 1px;
-    background: var(--border-color);
-    margin: 6px 0;
-}
-
-.quick-nav .modal-theme-btn.btn-default {
-    padding: 4px 4px !important;
-    font-size: 11px !important;
-    font-weight: bold !important;
-    line-height: 1.2 !important;
-    text-align: center !important;
-    width: 100% !important;
-    min-height: 30px !important;
-    border-radius: 4px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    background: var(--bg-secondary) !important;
-    color: var(--text-primary) !important;
-    border: 1px solid var(--border-color) !important;
-}
-
-.quick-nav .modal-theme-btn.btn-default i {
-    font-size: 18px !important;
-    margin-bottom: 2px !important;
-    color: var(--modal-accent) !important;
-}
-
-.quick-nav .modal-theme-btn.btn-default:hover {
-    background: var(--modal-bg-tertiary) !important;
-    border-color: var(--modal-accent) !important;
-}
-
-.quick-nav .modal-theme-btn.btn-default:hover i {
-    color: var(--modal-accent-hover) !important;
-}
-
 /* Modal Theme Override Styles - Apply when modal theme classes are active */
 /*
  * Details cards live inside the character detail modal, so their colors must come
- * from the modal theme (--modal-*), not from the page theme toggled by #theme-toggle.
- * Re-map the shared theme variables locally so every rule inside the card resolves
- * against the modal palette even when both themes differ.
+ * from its palette (--modal-*). Re-map the shared theme variables locally so every
+ * rule inside the card resolves against it.
  */
 :root.modal-light .modal-content .details-card,
 :root.modal-frappe .modal-content .details-card,
@@ -2719,16 +2669,6 @@ a { color: var(--link-color); }
 }
 
 /* Quicknav separator for modal theme */
-:root.modal-light .quick-nav-sep,
-:root.modal-frappe .quick-nav-sep {
-    background: var(--modal-border) !important;
-}
-
-:root.modal-dark .quick-nav-sep,
-:root.modal-macchiato .quick-nav-sep {
-    background: var(--modal-border) !important;
-}
-
 .active-filters {
     padding: 2px 10px 6px;
     display: flex;

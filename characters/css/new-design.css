@@ -950,6 +950,37 @@
     --row-wood: color-mix(in srgb, #b8762f 25%, var(--bg-secondary));
 }
 
+.crew-example {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0;
+}
+
+.crew-example span {
+    flex: 1 1 15em;
+}
+
+#crewPanel .crew-example button {
+    padding: 6px 12px;
+    border-color: var(--row-gold);
+    background: var(--row-gold);
+    color: var(--row-on-gold);
+    font-weight: bold;
+}
+
+/* Keep the stat as the row header, with the two teams on the outside. */
+.crew-overview tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
+    align-items: center;
+}
+
+.crew-overview tr > :nth-child(2) {
+    order: -1;
+}
+
 /* Ability rows, one open at a time. */
 .ability-rows {
     padding: 4px;

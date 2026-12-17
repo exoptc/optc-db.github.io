@@ -8,6 +8,41 @@
 	 * Directives *
 	 **************/
 
+	directives.crewResult = function () {
+		return {
+			restrict: "C",
+			compile: function (element) {
+				element.find(".crew-head").after(`
+					<div class="crew-example" ng-if="!$root.crew.isRumble && !$root.crew.size && !$root.crew.goal && $root.crew.picking === null">
+						<span>{{crewHints[$root.crew.tab]}}</span>
+						<button type="button" ng-click="loadCrewExample()">See example</button>
+					</div>`);
+				return function (scope) {
+					var crew = scope.$root.crew;
+					scope.crewHints = {
+						check: "Tap the magnifying glass to find a match for an unmet condition.",
+						buffs: "Spot duplicate boosts to make room for more unique effects.",
+						debuffs: "Add a debuff to see how many turns each character removes.",
+						swap: "Pick a character, then tap the effects you want to keep."
+					};
+					scope.loadCrewExample = function () {
+						var stages = crew.fight.stages;
+						// Keep the example useful when switching to Debuff Check from another tab.
+						stages.forEach(function (stage, index) {
+							if (stage.debuffs.length) return;
+							if (index % 2 === 0) stage.debuffs.push({ name: "Bind" }, { name: "Paralysis" });
+							if (index % 2 === 1 || stages.length === 1) stage.debuffs.push({ name: "Burn" }, { name: "Increased Defense" });
+						});
+						crew.choosing = null;
+						// Luffy and Teach share an ATK boost. Kamazo adds an orb boost.
+						[2400, 2402, 3145].forEach(crew.put);
+						if (crew.tab === "swap") crew.swap(2);
+					};
+				};
+			}
+		};
+	};
+
 	directives.characterTable = function (
 		$rootScope,
 		$timeout,

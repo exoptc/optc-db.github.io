@@ -7,19 +7,14 @@
           <div class="modal-content animated rollIn">
             <div class="modal-header" ng-if="unit">
               <div class="header-buttons-left">
-                <div class="btn btn-default close-button" ui-sref="^" title="Close">
+                <button type="button" class="btn btn-default close-button" ui-sref="^" title="Close" aria-label="Close">
                   <span class="material-icons" style="font-size: 20px;">close</span>
-                </div>
+                </button>
                 <div class="btn btn-default back-button" ng-if="withButton" ng-click="onBackClick()">
                   <i class="material-icons">arrow_back</i>
                 </div>
               </div>
               <div class="header-title">{{::unit.name}}</div>
-              <div class="header-buttons-right">
-                <button class="btn btn-default modal-theme-btn header-theme-btn" ng-click="toggleModalTheme()" title="Toggle modal theme">
-                  <i class="material-icons">{{getModalThemeIcon()}}</i>
-                </button>
-              </div>
             </div>
             <div class="modal-header" ng-if="!unit" style="height: 50px;"></div>
 
@@ -1871,10 +1866,6 @@
 </div>
 
 <div class="quick-nav">
-<button class="btn btn-default modal-theme-btn" ng-click="toggleModalTheme()" title="Toggle modal theme">
-    <i class="material-icons">{{getModalThemeIcon()}}</i>
-</button>
-<div class="quick-nav-sep"></div>
 <button class="btn btn-default" title="Details" scroll-to-section="modal-body-top">
 <i class="material-icons">arrow_upward</i>
 </button>

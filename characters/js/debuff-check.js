@@ -27,13 +27,17 @@ DebuffCheck.getDebuffs = function() {
     });
 };
 
-var getMatcher = function(name) {
-    return Object.keys(COMMON).map(function(group) { return window.matchers.special[group][name]; }).find(Boolean);
+var getMatcher = function(name, source) {
+    return Object.keys(COMMON).map(function(group) { return (window.matchers[source][group] || { })[name]; }).find(Boolean);
 };
 
-/** @returns {number} By how many turns a text reduces a debuff of the whole crew or the enemies, Infinity for "completely" */
-DebuffCheck.getTurns = function(text, name) {
-    var matcher = getMatcher(name);
+/**
+ * @param {string} source Where the text is from, each has its own filters: "special", "captain", "sailor", "potential" or "support"
+ * @returns {number} By how many turns a text reduces a debuff of the whole crew or the enemies, Infinity for "completely"
+ */
+DebuffCheck.getTurns = function(text, name, source) {
+    var matcher = getMatcher(name, source);
+    if (!matcher) return 0;
     return Array.from(text.matchAll(new RegExp(matcher.regex, 'gi'))).reduce(function(best, match) {
         // "... by 5 turns on this character" leaves the others with it, "... for one character" helps nobody for sure.
         var rest = match[0].slice(match[0].lastIndexOf('duration')) + text.slice(match.index + match[0].length);
@@ -56,9 +60,9 @@ DebuffCheck.getHelpers = function(name, crew, supports) {
         if (!id) return [ ];
         // Captain abilities only work for both captains, sailor abilities only for the others.
         return [ 'special', slot < 2 ? 'captain' : 'sailor', 'potential' ].map(function(source) {
-            return { id: id, source: source, turns: DebuffCheck.getTurns(CrewCheck.getActiveText(crew, slot, supports, source), name) };
+            return { id: id, source: source, turns: DebuffCheck.getTurns(CrewCheck.getActiveText(crew, slot, supports, source), name, source) };
         }).concat(supports[slot] ? {
-            id: supports[slot], source: 'support', turns: DebuffCheck.getTurns(CrewCheck.getSupportText(supports[slot]), name)
+            id: supports[slot], source: 'support', turns: DebuffCheck.getTurns(CrewCheck.getSupportText(supports[slot]), name, 'support')
         } : [ ]);
     }).flat().filter(function(helper) { return helper.turns; });
 };
@@ -72,7 +76,7 @@ DebuffCheck.countRemoved = function(id, names) {
         return names.filter(function(name) {
             var key = character + name;
             if (key in removed) return removed[key];
-            var isRemoved = DebuffCheck.getTurns(CrewCheck.getSpecialText(character), name) > 0;
+            var isRemoved = DebuffCheck.getTurns(CrewCheck.getSpecialText(character), name, 'special') > 0;
             // Until then, the text can be missing.
             if (CharUtils.detailsLoaded) removed[key] = isRemoved;
             return isRemoved;

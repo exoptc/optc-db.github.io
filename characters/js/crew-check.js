@@ -10,7 +10,7 @@ var normalize = function(name) { return Utils.normalizeText(name).toLowerCase().
 var flatten = function(value) { return [ ].concat.apply([ ], value); };
 
 // Of a VS unit only the character that the player has chosen is in the crew. Its ID is the one in `window.units`: "4529-2".
-var getUnitId = function(id) { return parseInt(id, 10); };
+var getUnitId = CrewCheck.getUnitId = function(id) { return parseInt(id, 10); };
 var getCharacter = function(id) { return parseInt(String(id).split('-')[1], 10) || 0; };
 
 /** @returns {number|string} The first character of a VS unit, other units stay as they are */
@@ -71,7 +71,7 @@ var getNames = function() {
 };
 
 // "[STR]", "Free Spirit", "[Straw Hat Pirates]" or "Crocodile (Mr. 0)"
-var parseKind = function(term) {
+var parseKind = CrewCheck.parseKind = function(term) {
     var name = term.replace(/[\[\]]/g, '').trim();
     if (/^(STR|DEX|QCK|PSY|INT)$/.test(name)) return { field: 'type', value: name };
     var candidates = [ name, name.replace(/\s*\(.*\)/, ''), (name.match(/\((.+)\)/) || [ ])[1] ].filter(Boolean).map(normalize);
@@ -86,7 +86,7 @@ var parseKind = function(term) {
 };
 
 // "Striker or [INT] characters", "Nami, Usopp and Franky."
-var parseGroup = function(count, list) {
+var parseGroup = CrewCheck.parseGroup = function(count, list) {
     var group = { count: parseInt(count, 10), kinds: [ ], unknown: [ ] };
     list = list.replace(/^characters? with (.+) classes$/i, '$1');
     // "6 [TND] orbs" or "5+ turns of ATK UP": nothing that the crew tells.
@@ -110,7 +110,7 @@ var parseEach = function(list) {
 };
 
 // "3+ [Blackbeard Pirates] or 6 [Egghead Arc] characters and a crew member uses a special"
-var parseCounts = function(text) {
+var parseCounts = CrewCheck.parseCounts = function(text) {
     var groups = [ ], match;
     text = text.replace(/^only /i, '6 ');
     while ((match = text.match(/^(?:,? or )?(\d)(?:\+| or more)? (characters? of the same Type|(?:(?!\d).)+?)(?: characters?\b|(?= or \d)|$)/i))) {
@@ -378,7 +378,7 @@ var getSupportText = CrewCheck.getSupportText = function(id) {
 };
 
 // Without what an enemy has to trigger, and without "uses an ATK Up special" if the special of the supported unit has none.
-var getActiveSupport = function(id, supported) {
+var getActiveSupport = CrewCheck.getActiveSupport = function(id, supported) {
     return getSupportText(id).split(/\.\s|<b>/).filter(function(sentence) {
         if (/when an enemy/i.test(sentence)) return false;
         var trigger = sentence.match(/uses (?:an?|any) ([^.]*?) special/i);
@@ -500,8 +500,16 @@ CrewCheck.getConditions = function(id) {
     });
 };
 
-var isKind = function(id, kind) {
+var isKind = CrewCheck.isKind = function(id, kind) {
     return getTraits(id)[kind.field].includes(kind.field === 'family' ? normalize(kind.value) : kind.value);
+};
+
+/** @returns {boolean} Whether a boost "of [STR], Powerhouse and Cerebral characters" is also for a character. Positions like "top row" are for nobody. */
+CrewCheck.isTarget = function(list, id) {
+    if (/^(all|all other|Crew)$/i.test(list)) return true;
+    var cost = list.match(/^Cost (\d+) or (more|less)$/i);
+    if (cost) return cost[2] === 'more' ? window.units[getUnitId(id)].cost >= cost[1] : window.units[getUnitId(id)].cost <= cost[1];
+    return parseGroup(1, list.replace(/^other /i, '')).kinds.some(function(kind) { return isKind(id, kind); });
 };
 
 // How many units of the crew count for a group. `repeated`: it would be enough if the same character counted twice.
@@ -601,19 +609,21 @@ CrewCheck.getSearches = function(group) {
  * All conditions of a crew. The same condition in several abilities of a unit is listed once.
  * @param {Array.<?number>} crew IDs in the order of `CrewCheck.SLOTS`
  * @param {Array.<?number>} [supports] IDs of the supports in the same order
+ * @param {Object} [rules] The `getConditions` and `evaluate` of another mode, see `RumbleCheck.getRules`
  * @returns {Object[]} {id, slot, conditions} for each unit, a condition has `sections`, `status`, `groups` and `required`
  */
-CrewCheck.check = function(crew, supports) {
+CrewCheck.check = function(crew, supports, rules) {
+    rules = rules || CrewCheck;
     return crew.map(function(id, slot) {
         // Often the captain and the friend captain are the same. Only the first one can have a support.
         if (!id || slot === 1 && crew[0] === id && !(supports && supports[0])) return null;
         var rows = { };
-        CrewCheck.getConditions(id).forEach(function(condition) {
+        rules.getConditions(id).forEach(function(condition) {
             // The captain ability of the crew has no effect.
             if (condition.section === 'Captain' && slot > 1) return;
-            var result = CrewCheck.evaluate(condition, crew, slot, supports);
+            var result = rules.evaluate(condition, crew, slot, supports);
             var key = JSON.stringify([ result.status, !!condition.ownCaptain, condition.other, result.activation, result.buffs, result.groups.concat(result.required)
-                .map(function(group) { return [ group.count, group.have, group.kinds, group.unknown, group.support ]; }) ]);
+                .map(function(group) { return [ group.count, group.have, group.kinds, group.unknown, group.support, group.ofEnemies ]; }) ]);
             var row = rows[key] = rows[key] || Object.assign({ }, condition, result, {
                 sections: [ ],
                 wrongSlot: condition.captainOnly && slot > 1
@@ -629,30 +639,64 @@ window.CrewCheck = CrewCheck;
 window.angular.module('optc').run(function($rootScope, $state, $storage, $timeout) {
     if ($rootScope.classic) return;
 
-    var stored = $storage.get('crew', [ ]);
+    // The view of the list decides which crew the panel shows.
+    var MODES = {
+        pve: { names: CrewCheck.SLOTS, rows: [ [ 1, 0, 2, 3, 4, 5 ] ], // on the screen, as in the game: the friend captain on the left
+            storage: 'crew', isLoaded: 'detailsLoaded', load: 'loadDetails' },
+        rumble: { names: RumbleCheck.SLOTS, rows: [ [ 0, 1, 2, 3, 4 ], [ 5, 6, 7 ] ],
+            storage: 'crewRumble', isLoaded: 'rumbleLoaded', load: 'loadRumble' }
+    };
+    MODES.enemy = Object.assign({ }, MODES.rumble, { storage: 'crewEnemy' });
+    var mode;
     var crew = $rootScope.crew = {
         open: $storage.get('crewOpen', true),
-        tab: 'check', // or 'buffs' or 'debuffs'
+        tab: 'check', // or 'buffs', 'debuffs' and 'swap', in Rumble 'buffs' and with two teams 'overview'
         picking: null, // index of the slot that takes the next unit
         picksSupport: false, // ... as its support
-        names: CrewCheck.SLOTS,
-        order: [ 1, 0, 2, 3, 4, 5 ], // on the screen, as in the game: the friend captain on the left
-        slots: CrewCheck.SLOTS.map(function(name, i) { return window.units[stored[i]] ? CrewCheck.choose(stored[i]) : null; }),
-        sectionIcons: { Captain: 'section-captain', Special: 'SCD', Super: 'filter-super', 'Super Tandem': 'orb-TND' },
+        maxCost: RumbleCheck.MAX_COST,
+        sectionIcons: { Captain: 'section-captain', Special: 'SCD', Super: 'filter-super', 'Super Tandem': 'orb-TND', Ability: 'style-ATK' },
         sourceIcons: { special: 'SCD', captain: 'section-captain', sailor: 'section-sailor', potential: 'section-potential', support: 'section-support-button' },
         statuses: {
             met: { icon: 'check_circle', label: 'Met' },
             missing: { icon: 'cancel', label: 'Not met' },
             likely: { icon: 'check_circle_outline', label: 'Probably met, a special or support of the crew brings it' },
             unsure: { icon: 'help', label: 'Depends on the fight or is not certain' },
-            inactive: { icon: 'block', label: 'Has no effect in this slot' }
+            inactive: { icon: 'block', label: 'Has no effect' },
+            always: { icon: 'check_circle', label: 'As long as this character is on the field' },
+            temporary: { icon: 'schedule', label: 'Only for a time or under a condition' },
+            nobody: { icon: 'help', label: 'Nobody in the crew gets it' }
         }
     };
 
-    crew.supports = $storage.get('crewSupports', [ ]);
     crew.debuffs = DebuffCheck.getDebuffs();
     crew.fight = $storage.get('crewFight', { stages: [ { number: 1, debuffs: [ ] } ] });
+    crew.goal = $storage.get('crewGoal', null); // {slots, supports} before the first replacement
+    crew.swapping = null; // index of the slot that gets a replacement
+    var setGoal = function(goal) {
+        crew.goal = goal;
+        $storage.set('crewGoal', goal);
+    };
+    var copyCrew = function() { return { slots: crew.slots.slice(), supports: crew.slots.map(function(id, slot) { return crew.supports[slot] || null; }) }; };
+    var before = null; // the crew at the last update
+    // A change of the slot that gets a replacement is compared with the crew before it. Any other change is what the player wants.
+    var updateGoal = function() {
+        var now = copyCrew(), changed = now.slots.map(function(id, slot) { return slot; }).filter(function(slot) {
+            return now.slots[slot] !== before.slots[slot] || now.supports[slot] !== before.supports[slot];
+        });
+        if (changed.length === 1 && changed[0] === crew.swapping && crew.tab === 'swap') {
+            if (!crew.goal) setGoal(before);
+        } else if (crew.goal && changed.length) {
+            changed.forEach(function(slot) {
+                crew.goal.slots[slot] = now.slots[slot];
+                crew.goal.supports[slot] = now.supports[slot];
+            });
+            setGoal(crew.goal);
+        }
+        if (angular.equals(crew.goal, now)) setGoal(null);
+        before = now;
+    };
     crew.getName = function(id) { return window.units[id].name; };
+    var getShortName = crew.getShortName = function(id) { return Utils.splitUnitName(window.units[id].name)[0]; };
     crew.getUnitId = getUnitId;
     crew.getOther = CrewCheck.getOther;
 
@@ -688,68 +732,47 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
         crew.left = crew.stages.reduce(function(sum, stage) { return sum + stage.left; }, 0);
     };
 
-    var update = function() {
-        $storage.set('crew', crew.slots);
-        crew.size = crew.slots.filter(Boolean).length;
-        // Without the texts nobody can support anybody, saving that would drop the supports.
-        if (crew.size && !CharUtils.detailsLoaded) {
-            if (!crew.loading) CharUtils.loadDetails().then(function() { $rootScope.$applyAsync(update); });
-            crew.loading = true;
-            crew.stages = [ ];
-            return;
-        }
-        crew.loading = false;
-        // The friend captain comes without a support.
-        crew.supports = crew.slots.map(function(id, slot) {
-            var support = crew.supports[slot];
-            return id && slot !== 1 && window.units[support] && CrewCheck.canSupport(support, id) ? support : null;
-        });
-        crew.members = CrewCheck.check(crew.slots, crew.supports).map(function(member) {
-            member.name = Utils.splitUnitName(window.units[member.id].name)[0];
-            member.conditions.forEach(function(condition) {
-                condition.support = condition.activation && crew.supports[member.slot];
-                // Nothing that the player could fix with other characters.
-                if (condition.wrongSlot) condition.status = 'inactive';
-                condition.tip = [ crew.statuses[condition.status].label + '.' ].concat(condition.sections.map(function(section) {
-                    return section.name + ': ' + section.text;
-                })).join('\n\n');
-                if (condition.wrongSlot) {
-                    condition.note = 'Only works as captain.';
-                    return;
-                }
-                condition.buffs.forEach(function(buff) {
-                    var multiplier = CrewCheck.getBuffFilter(buff.name, buff.min).multiplier;
-                    buff.searchTitle = 'Find specials with ' + buff.name.replace(/[\[\]]/g, '') + (multiplier ? ' of ' + buff.min + 'x or more' : '');
-                });
-                condition.helpers = condition.status === 'met' ? [ ] : condition.buffs.filter(function(buff) { return buff.value || buff.isMissing; });
-                if (condition.other && (condition.needsOther || condition.status !== 'met')) {
-                    condition.note = !condition.groups.length ? condition.other : (condition.needsOther ? 'and ' : 'or ') +
-                        condition.other.replace(/^(When|On|At|If|This|Your|Can)\b/, function(word) { return word.toLowerCase(); });
-                }
-                condition.lists = condition.groups.map(function(group, i) { return Object.assign(group, { word: i && 'or' }); })
-                    .concat(condition.required.map(function(group) { return Object.assign(group, { word: 'and' }); }));
-                condition.lists.forEach(function(group) {
-                    group.searches = CrewCheck.getSearches(group);
-                    group.kinds.forEach(function(kind) {
-                        kind.icon = kind.field === 'type' || kind.field === 'class' ? kind.field + '-' + kind.value : '';
-                        kind.tagClass = kind.field === 'tag' ? Utils.getTagClass(kind.value) : '';
-                    });
-                    // Who is there comes first. Who could also be there matters only as long as somebody is missing.
-                    var isDone = condition.status === 'met' || condition.status === 'likely';
-                    var isNames = group.kinds.every(function(kind) { return kind.field === 'family'; });
-                    group.limit = isDone && isNames ? group.present.length || 1 : 6;
-                    group.kinds = group.present.concat(group.kinds.filter(function(kind) { return !group.present.includes(kind); }));
-                });
+    var SOURCES = { captain: 'From the captain ability.', sailor: 'From the sailor ability.', potential: 'From a potential.', support: 'From the support.' };
+    // What the crew loses without a character, and how much of it the new one brings.
+    var updateSwap = function() {
+        var goal = crew.goal || { slots: crew.slots, supports: crew.supports }, slot = crew.swapping;
+        if (crew.tab !== 'swap' || crew.loading || slot === null) return;
+        // Removed in another tab.
+        if (!goal.slots[slot]) return crew.swap(null);
+        crew.swapped = crew.slots[slot] !== goal.slots[slot] || crew.supports[slot] !== goal.supports[slot];
+        crew.breaks = crew.swapped && CrewSwap.breaksConditions(goal, crew);
+        crew.needs = CrewSwap.getNeeds(goal, crew, slot).map(function(need) {
+            var effect = need.effect, isWeaker = crew.swapped && need.now < need.full;
+            var format = function(value) {
+                return (effect.isDebuff ? '-' : '') + (value === Infinity ? 'all' : value.toLocaleString('en') + need.unit.replace(' turns', ''));
+            };
+            // "Matching" and "Super" orbs have no icon.
+            var isOrb = !need.value && need.about.every(function(name) { return /^[A-Z]+$/.test(name); });
+            return Object.assign(need, {
+                isSpare: !need.isLost || effect.isMinor,
+                orbs: !isOrb ? [ ] : need.about.map(function(name) { return (/^(STR|DEX|QCK|PSY|INT)$/.test(name) ? 'type-' : 'orb-') + name; }),
+                text: !need.value ? isOrb ? '' : need.about.join(' ') : format(need.value) + (isWeaker ? ' \u2192 ' + (need.now ? format(need.now) : 0) : ''),
+                status: !crew.swapped ? '' : !isWeaker ? 'met' : need.now ? 'unsure' : 'missing',
+                tip: [
+                    effect.name + (need.value ? ' ' + need.value.toLocaleString('en') + need.unit : ''),
+                    need.list && 'For ' + need.list + (effect.name === 'Territory' ? '' : ' characters'), need.about.join(', '), SOURCES[need.source],
+                    need.isLost ? '' : 'Others in the crew have it too.'
+                ].filter(Boolean).join('\n')
             });
-            // What is left to do, or a check mark.
-            member.summary = [ 'missing', 'unsure', 'likely', 'met' ].map(function(status) {
-                return { status: status, count: member.conditions.filter(function(condition) { return condition.status === status; }).length };
-            }).filter(function(item) { return item.count; });
-            var isOpen = function(item) { return item.status === 'missing' || item.status === 'unsure'; };
-            member.summary = member.summary.some(isOpen) ? member.summary.filter(isOpen) : member.summary.slice(0, 1);
-            return member;
-        }).filter(function(member) { return member.conditions.length; });
-        crew.problem = '';
+        }).sort(function(a, b) { return a.isSpare - b.isSpare; });
+        crew.needs.forEach(function(need) {
+            var isClear = need.effect.icon && crew.needs.filter(function(other) { return other.effect.icon === need.effect.icon; }).length === 1;
+            need.label = isClear ? '' : need.effect.name.replace(/ \(.*/, '');
+        });
+    };
+
+    // How to show what a condition or a boost asks for: types, classes and styles as icons, the rest as text.
+    var showKind = function(kind) {
+        kind.icon = /^(type|class|style)$/.test(kind.field) ? kind.field + '-' + kind.value : '';
+        kind.tagClass = kind.field === 'tag' ? Utils.getTagClass(kind.value) : '';
+    };
+
+    var updateBoosts = function() {
         crew.boosts = CrewCheck.getBoosts(crew.slots, crew.supports);
         crew.boosts.forEach(function(boost) {
             boost.note = boost.members.length === 1 ? 'No overlap' : boost.stackable ? (boost.unused ? 'Only two count, one is stackable.' : 'Both count, one is stackable.') :
@@ -768,20 +791,189 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
             group.boosts.push(boost);
         });
         crew.boostGroups.sort(function(a, b) { return (a.note === 'No overlap') - (b.note === 'No overlap'); });
+        crew.unused = crew.boosts.reduce(function(sum, boost) { return sum + boost.unused; }, 0);
+    };
+
+    var signed = function(level) { return (level < 0 ? '' : '+') + level; };
+
+    var getLevelTitle = function(stat, level) {
+        var value = RumbleCheck.getValue(stat, level);
+        return stat + ' Lv. ' + level + (value ? ' (' + value + ')' : '');
+    };
+
+    // What adds up for one character, with everybody who gives or takes something.
+    var getTotalTip = function(stat, cell) {
+        var getTitle = getLevelTitle.bind(null, stat);
+        var isAlways = function(part) { return part.boost.status === 'always'; };
+        var describe = function(part) {
+            var boost = part.boost;
+            var when = [ part.isEnemy ? 'enemy' : '', boost.section === 'Ability' ? '' : boost.section.toLowerCase(),
+                boost.condition && !isAlways(part) ? boost.condition.text : '', boost.seconds ? boost.seconds + ' seconds' : '' ].filter(Boolean).join(', ');
+            return signed(boost.level) + ' ' + getShortName(part.id) + (when ? ' (' + when + ')' : '');
+        };
+        var getLimit = function(title, change, isPart) {
+            return change ? [ '', title + ' ' + getTitle(cell.level + change) ].concat(cell.parts.filter(function(part) {
+                return !isAlways(part) && isPart(part.boost.level);
+            }).map(describe)) : [ ];
+        };
+        return [ getShortName(cell.id), getTitle(cell.level) ].concat(cell.parts.filter(isAlways).map(describe))
+            .concat(getLimit('At most', cell.up, function(level) { return level > 0; }))
+            .concat(getLimit('At least', cell.down, function(level) { return level < 0; })).join('\n');
+    };
+
+    var updateOverview = function() {
+        var teams = crew.isEnemy ? [ crew.opponents, crew.slots ] : [ crew.slots, crew.opponents ];
+        crew.fighters = teams.map(function(team) { return team.slice(0, RumbleCheck.MAINS).filter(Boolean); });
+        crew.overview = RumbleCheck.compare(teams[0], teams[1]);
+        crew.overview.forEach(function(stat) {
+            stat.icon = Utils.getFilterIcon('Buffs', stat.name);
+            stat.lead = stat.crew.level - stat.enemy.level;
+            stat.teams = [ stat.crew, stat.enemy ];
+            stat.teams.forEach(function(team, i) {
+                team.more = team.up ? signed(team.up) : '';
+                team.less = team.down ? signed(team.down) : '';
+                team.tip = [ (i ? 'Enemy' : 'Crew') + ', average of those on the field', getLevelTitle(stat.name, team.level),
+                    signed(team.gain) + ' from the own team' ].concat(team.lose ? signed(team.lose) + ' from the other team' : [ ],
+                    team.up ? [ '', 'At most ' + getLevelTitle(stat.name, team.level + team.up) ] : [ ],
+                    team.down ? [ '', 'At least ' + getLevelTitle(stat.name, team.level + team.down) ] : [ ]).join('\n');
+            });
+        });
+    };
+
+    var updateRumbleBoosts = function() {
+        var result = RumbleCheck.getBoosts(crew.slots, crew.opponents);
+        crew.boosts = result.members;
+        crew.tables = [ { name: crew.isEnemy ? 'Enemy' : 'Crew', totals: result.totals } ]
+            .concat({ name: crew.isEnemy ? 'Crew' : 'Enemy', totals: RumbleCheck.getBoosts(crew.opponents, crew.slots).totals })
+            .filter(function(table) { return table.totals.length; });
+        flatten(crew.tables.map(function(table) { return table.totals; })).forEach(function(stat) {
+            stat.icon = Utils.getFilterIcon('Buffs', stat.name);
+            stat.cells.forEach(function(cell) {
+                cell.isSub = cell.slot >= RumbleCheck.MAINS;
+                cell.isWeakened = cell.parts.some(function(part) { return part.isEnemy && part.boost.status === 'always'; });
+                cell.more = cell.up ? signed(cell.up) : '';
+                cell.less = cell.down ? signed(cell.down) : '';
+                cell.tip = getTotalTip(stat.name, cell);
+            });
+        });
+        crew.unused = 0;
+        crew.boosts.forEach(function(member) {
+            member.name = getShortName(member.id);
+            member.isSub = member.slot >= RumbleCheck.MAINS;
+            var rows = { };
+            member.boosts.forEach(function(boost) {
+                var status = boost.reached.length || !/always|temporary/.test(boost.status) ? boost.status : 'nobody';
+                // "Applies Lv. 5 ATK up ..." and "Applies Lv. 3 HP up ..." to the same characters is one row.
+                var key = JSON.stringify([ status, boost.section, boost.condition && boost.condition.text, boost.seconds, boost.onEnemies, boost.target ]);
+                var row = rows[key] = rows[key] || Object.assign({ }, boost, { status: status, stats: [ ], texts: [ ] });
+                row.texts.push(boost.text);
+                boost.stats.forEach(function(name) {
+                    row.stats.push({ name: name, level: boost.level, icon: Utils.getFilterIcon(boost.level < 0 ? 'Debuffs' : 'Buffs', name) });
+                });
+            });
+            member.boosts = Object.values(rows);
+            member.boosts.forEach(function(row) {
+                var label = row.status === 'inactive' && row.condition.isMode ? 'Only during Assault Rumble' : crew.statuses[row.status].label;
+                row.tip = [ label + '.' ].concat(row.texts).join('\n\n');
+                row.who = row.target.terms.map(function(term) { return flatten(term); });
+                row.who.forEach(function(kinds) { kinds.forEach(showKind); });
+                if (row.status === 'nobody') crew.unused++;
+            });
+        });
+        updateOverview();
+        crew.cost = RumbleCheck.getCost(crew.slots);
+        crew.repeated = RumbleCheck.getRepeated(crew.slots).join(', ');
+    };
+
+    var update = function() {
+        $storage.set(mode.storage, crew.slots);
+        crew.size = crew.slots.filter(Boolean).length;
+        crew.opponentSize = crew.opponents.filter(Boolean).length;
+        if (crew.tab === 'overview' && !(crew.size && crew.opponentSize)) crew.tab = 'check';
+        // Without the texts nobody can support anybody, saving that would drop the supports.
+        if ((crew.size || crew.opponentSize) && !CharUtils[mode.isLoaded]) {
+            if (crew.loading !== mode.load) CharUtils[mode.load]().then(function() { $rootScope.$applyAsync(update); });
+            crew.loading = mode.load;
+            crew.stages = [ ];
+            return;
+        }
+        crew.loading = '';
+        // The friend captain comes without a support. Rumble has none.
+        crew.supports = crew.slots.map(function(id, slot) {
+            var support = crew.supports[slot];
+            return id && slot !== 1 && window.units[support] && CrewCheck.canSupport(support, id) ? support : null;
+        });
+        crew.members = CrewCheck.check(crew.slots, crew.supports, crew.isRumble && RumbleCheck.getRules(crew.opponents)).map(function(member) {
+            member.name = getShortName(member.id);
+            member.conditions.forEach(function(condition) {
+                condition.support = condition.activation && crew.supports[member.slot];
+                // Nothing that the player could fix with other characters.
+                if (condition.wrongSlot) condition.status = 'inactive';
+                condition.tip = [ crew.statuses[condition.status].label + '.' ].concat(condition.sections.map(function(section) {
+                    return section.name + ': ' + section.text;
+                })).join('\n\n');
+                condition.sectionNames = Array.from(new Set(condition.sections.map(function(section) { return section.name; })));
+                if (condition.wrongSlot) {
+                    condition.note = 'Only works as captain.';
+                    return;
+                }
+                condition.buffs.forEach(function(buff) {
+                    var multiplier = CrewCheck.getBuffFilter(buff.name, buff.min).multiplier;
+                    buff.searchTitle = 'Find specials with ' + buff.name.replace(/[\[\]]/g, '') + (multiplier ? ' of ' + buff.min + 'x or more' : '');
+                });
+                condition.helpers = condition.status === 'met' ? [ ] : condition.buffs.filter(function(buff) { return buff.value || buff.isMissing; });
+                if (condition.other && (condition.needsOther || condition.status !== 'met')) {
+                    condition.note = !condition.groups.length ? condition.other : (condition.needsOther ? 'and ' : 'or ') +
+                        condition.other.replace(/^(When|On|At|If|This|Your|Can)\b/, function(word) { return word.toLowerCase(); });
+                }
+                condition.lists = condition.groups.map(function(group, i) { return Object.assign(group, { word: i && 'or' }); })
+                    .concat(condition.required.map(function(group) { return Object.assign(group, { word: 'and' }); }));
+                condition.lists.forEach(function(group) {
+                    group.searches = CrewCheck.getSearches(group);
+                    group.kinds.forEach(showKind);
+                    // Who is there comes first. Who could also be there matters only as long as somebody is missing.
+                    var isDone = condition.status === 'met' || condition.status === 'likely';
+                    var isNames = group.kinds.every(function(kind) { return kind.field === 'family'; });
+                    group.limit = isDone && isNames ? group.present.length || 1 : 6;
+                    group.kinds = group.present.concat(group.kinds.filter(function(kind) { return !group.present.includes(kind); }));
+                });
+            });
+            // What is left to do, or a check mark.
+            member.summary = [ 'missing', 'unsure', 'likely', 'met' ].map(function(status) {
+                return { status: status, count: member.conditions.filter(function(condition) { return condition.status === status; }).length };
+            }).filter(function(item) { return item.count; });
+            var isOpen = function(item) { return item.status === 'missing' || item.status === 'unsure'; };
+            member.summary = member.summary.some(isOpen) ? member.summary.filter(isOpen) : member.summary.slice(0, 1);
+            return member;
+        }).filter(function(member) { return member.conditions.length; });
+        crew.problem = '';
+        if (crew.isRumble) updateRumbleBoosts();
+        else updateBoosts();
         crew.missing = crew.members.reduce(function(sum, member) {
             return sum + member.conditions.filter(function(condition) { return condition.status === 'missing'; }).length;
         }, 0);
-        crew.unused = crew.boosts.reduce(function(sum, boost) { return sum + boost.unused; }, 0);
+        if (crew.isRumble) return;
         $storage.set('crewSupports', crew.supports);
+        updateGoal();
         updateFight();
+        updateSwap();
     };
 
     // Without events, they would build the table again. The search box follows the URL.
     var setQuery = function(query) { $state.go('.', { query: query }, { notify: false, reload: false }); };
 
+    // The filters that Replace has turned on.
+    var searched = [ ];
+    var getState = function(filter) { return $rootScope.filters.custom[filter.target][filter.group].matchers[filter.matcher]; };
+    var clearSearched = function() {
+        searched.forEach(function(filter) { getState(filter).enabled = false; });
+        searched = [ ];
+    };
+
     var queryBefore = '';
     var pick = function(slot, support) {
         if (crew.picksSupport && /^supports:/.test($state.params.query)) setQuery(queryBefore);
+        if (crew.picksSupport) clearSearched();
         crew.picking = slot;
         crew.picksSupport = !!support;
         crew.problem = '';
@@ -790,7 +982,7 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
     crew.toggle = function() {
         crew.open = !crew.open;
         $storage.set('crewOpen', crew.open);
-        pick(null);
+        crew.swap(null);
     };
     crew.select = function(slot) { pick(crew.picking === slot && !crew.picksSupport ? null : slot); };
     // With a filter it searches for a support that a condition asks for.
@@ -817,7 +1009,8 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
             return;
         }
         if (!crew.open) crew.toggle();
-        var slot = crew.picking === null ? crew.slots.indexOf(null) : crew.picking;
+        var isSwap = crew.picking === null && crew.tab === 'swap' && crew.swapping !== null;
+        var slot = isSwap ? crew.swapping : crew.picking === null ? crew.slots.indexOf(null) : crew.picking;
         if (slot < 0) {
             crew.problem = 'The crew is full. Remove a character first.';
         } else if (!crew.picksSupport) {
@@ -842,7 +1035,8 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
     };
     crew.clear = function() {
         crew.slots = crew.slots.map(function() { return null; });
-        pick(null);
+        if (crew.isRumble) pick(null);
+        else crew.keep();
         update();
     };
     // A search replaces the one before, all filters together would find nothing.
@@ -868,6 +1062,57 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
         clearBuffFilters();
         $rootScope.applySuggestion([ { target: 'special', group: getDebuff(debuff.name).group, matcher: debuff.name } ]);
     };
+    // Replace: each chip is a filter of the sidebar. While picking a support, it is the one for supports.
+    var getNeedFilter = function(need) { return CrewSwap.getFilter(need, crew.picksSupport ? 'support' : ''); };
+    crew.canSearch = function(need) { return !!getNeedFilter(need); };
+    crew.isSearched = function(need) {
+        var filter = getNeedFilter(need);
+        return !!filter && !!getState(filter).enabled;
+    };
+    crew.toggleNeed = function(need) {
+        var filter = getNeedFilter(need);
+        if (!filter) return;
+        if (getState(filter).enabled) getState(filter).enabled = false;
+        else {
+            FilterSearch.apply($rootScope.filters, filter);
+            searched.push(filter);
+        }
+    };
+    crew.searchSupports = function(isOn) {
+        if (crew.picksSupport === isOn) return;
+        // A support only has to bring what the new character does not.
+        var needs = crew.needs.filter(function(need) { return crew.isSearched(need) && !(isOn && need.status === 'met'); });
+        clearSearched();
+        crew.selectSupport(crew.swapping);
+        // What is still on is from the player.
+        needs.filter(function(need) { return !crew.isSearched(need); }).forEach(crew.toggleNeed);
+    };
+    crew.show = function(tab) {
+        crew.tab = tab;
+        updateSwap();
+    };
+    crew.getReplaced = function(slot) { return (crew.goal || crew).slots[slot]; };
+    // After a removal, the slot still shows who it is about.
+    crew.getShown = function(slot) { return crew.slots[slot] || crew.getReplaced(slot); };
+    crew.swap = function(slot) {
+        pick(null);
+        clearSearched();
+        crew.swapping = crew.swapping === slot ? null : slot;
+        updateSwap();
+    };
+    crew.undoSwaps = function() {
+        crew.slots = crew.goal.slots;
+        crew.supports = crew.goal.supports;
+        setGoal(null);
+        before = copyCrew();
+        pick(null);
+        };
+    // The crew as it is now is the one to compare with.
+    crew.keep = function() {
+        crew.swap(null);
+        setGoal(null);
+    };
+
     crew.isSearching = function(search) { return angular.equals($rootScope.filters.debuffs, search); };
     crew.searchDebuffs = function(search) {
         var isSearching = crew.isSearching(search);
@@ -908,7 +1153,38 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
         stage.entry.debuffs.splice(stage.entry.debuffs.indexOf(debuff.entry), 1);
         updateFight();
     };
-    update();
+
+    var getStored = function(mode) {
+        var stored = $storage.get(mode.storage, [ ]);
+        return mode.names.map(function(name, i) { return window.units[stored[i]] ? CrewCheck.choose(stored[i]) : null; });
+    };
+    var setMode = function(next) {
+        mode = next;
+        crew.swap(null);
+        Object.assign(crew, {
+            isRumble: mode !== MODES.pve,
+            isEnemy: mode === MODES.enemy,
+            names: mode.names,
+            rows: mode.rows,
+            slots: getStored(mode),
+            // The other team in Rumble, the one that the slots do not show.
+            opponents: mode === MODES.pve ? [ ] : getStored(mode === MODES.enemy ? MODES.rumble : MODES.enemy),
+            supports: mode === MODES.pve ? $storage.get('crewSupports', [ ]) : [ ],
+            // The results of the other view, until the data for this one is there.
+            members: [ ],
+            boosts: [ ],
+            tables: [ ]
+        });
+        before = copyCrew();
+        // These are only about the stages of PvE.
+        if (crew.isRumble && /^(debuffs|swap)$/.test(crew.tab)) crew.tab = 'check';
+        update();
+    };
+    crew.showEnemy = function(isEnemy) { setMode(isEnemy ? MODES.enemy : MODES.rumble); };
+    $rootScope.$watch('isRumbleView', function(isRumble) {
+        setMode(isRumble ? MODES.rumble : MODES.pve);
+        if (crew.size && crew.opponentSize) crew.tab = 'overview';
+    });
 
     // The text of an icon: at once under the mouse, after a click or tap until the next one.
     var tip = $('<div id="crewTip" role="status">').appendTo(document.body), pinned = null;

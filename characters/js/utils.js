@@ -594,10 +594,15 @@ CharUtils.rumbleColumns = [
     { title: 'DEF', field: 'def' },
 ];
 
-/** VS units have the stats of their first character, like in the cost filter. */
+/** "4529-2" is the second character of a VS unit, 4529 stands for the first one, like in the cost filter. */
+CharUtils.getRumble = function (id) {
+    var rumble = window.rumble[parseInt(id, 10)] || {};
+    return rumble[/-2$/.test(id) ? 'character2' : 'character1'] || rumble;
+};
+
 CharUtils.getRumbleStats = function (id) {
-    var rumble = window.rumble[id] && (window.rumble[id].character1 || window.rumble[id]);
-    if (!rumble || !rumble.festStats) return {};
+    var rumble = CharUtils.getRumble(id);
+    if (!rumble.festStats) return {};
     return {
         style: rumble.festStats.style,
         rumbleCost: rumble.festCost,
