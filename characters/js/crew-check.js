@@ -485,7 +485,7 @@ var count = function(group, members) {
  * @param {number} slot of the unit that has the condition
  * @param {Array.<?number>} [supports] IDs of the supports in the same order
  * @returns {{status: string, groups: Object[], required: Object[], buffs: Object[], activation: ?string}} "met", "missing",
- *      "unsure" or "likely" if specials or supports of the crew bring it. Each group has `have`, each buff the result of
+ *      "unsure" or "likely" if specials or supports of the crew bring it. Each group has `have` and the kinds that are `present`, each buff the result of
  *      `getBestBuff` and `isMissing`. `activation` is when the support activates the Super Effect.
  */
 CrewCheck.evaluate = function(condition, crew, slot, supports) {
@@ -493,7 +493,9 @@ CrewCheck.evaluate = function(condition, crew, slot, supports) {
     var countGroup = function(group) {
         var members = (condition.ownCaptain && !group.ofCrew ? crew.slice(0, 1) : crew).filter(Boolean);
         var support = [ supports[slot] ].filter(Boolean);
-        return Object.assign({ }, group, count(group, !group.support ? members : group.support === 'only' ? support : members.concat(support)));
+        var counted = !group.support ? members : group.support === 'only' ? support : members.concat(support);
+        var present = group.kinds.filter(function(kind) { return counted.some(function(id) { return isKind(id, kind); }); });
+        return Object.assign({ }, group, count(group, counted), { present: present });
     };
     var groups = condition.groups.map(countGroup), required = (condition.required || [ ]).map(countGroup);
     var isComplete = function(group) { return group.have >= group.count; };
@@ -582,6 +584,7 @@ window.angular.module('optc').run(function($rootScope, $state, $storage) {
     var stored = $storage.get('crew', [ ]);
     var crew = $rootScope.crew = {
         open: $storage.get('crewOpen', true),
+        tab: 'check', // or 'buffs'
         picking: null, // index of the slot that takes the next unit
         picksSupport: false, // ... as its support
         names: CrewCheck.SLOTS,
@@ -592,7 +595,8 @@ window.angular.module('optc').run(function($rootScope, $state, $storage) {
             met: { icon: 'check_circle', label: 'Met' },
             missing: { icon: 'cancel', label: 'Not met' },
             likely: { icon: 'check_circle_outline', label: 'Probably met, a special or support of the crew brings it' },
-            unsure: { icon: 'help', label: 'Depends on the fight or is not certain' }
+            unsure: { icon: 'help', label: 'Depends on the fight or is not certain' },
+            inactive: { icon: 'block', label: 'Has no effect in this slot' }
         }
     };
 
@@ -618,6 +622,8 @@ window.angular.module('optc').run(function($rootScope, $state, $storage) {
             member.name = Utils.splitUnitName(window.units[member.id].name)[0];
             member.conditions.forEach(function(condition) {
                 condition.support = condition.activation && crew.supports[member.slot];
+                // Nothing that the player could fix with other characters.
+                if (condition.wrongSlot) condition.status = 'inactive';
                 condition.tip = [ crew.statuses[condition.status].label + '.' ].concat(condition.sections.map(function(section) {
                     return section.name + ': ' + section.text;
                 })).join('\n\n');
@@ -642,14 +648,25 @@ window.angular.module('optc').run(function($rootScope, $state, $storage) {
                         kind.icon = kind.field === 'type' || kind.field === 'class' ? kind.field + '-' + kind.value : '';
                         kind.tagClass = kind.field === 'tag' ? Utils.getTagClass(kind.value) : '';
                     });
+                    // Who is there comes first. Who could also be there matters only as long as somebody is missing.
+                    var isDone = condition.status === 'met' || condition.status === 'likely';
+                    var isNames = group.kinds.every(function(kind) { return kind.field === 'family'; });
+                    group.limit = isDone && isNames ? group.present.length || 1 : 6;
+                    group.kinds = group.present.concat(group.kinds.filter(function(kind) { return !group.present.includes(kind); }));
                 });
             });
+            // What is left to do, or a check mark.
+            member.summary = [ 'missing', 'unsure', 'likely', 'met' ].map(function(status) {
+                return { status: status, count: member.conditions.filter(function(condition) { return condition.status === status; }).length };
+            }).filter(function(item) { return item.count; });
+            var isOpen = function(item) { return item.status === 'missing' || item.status === 'unsure'; };
+            member.summary = member.summary.some(isOpen) ? member.summary.filter(isOpen) : member.summary.slice(0, 1);
             return member;
         }).filter(function(member) { return member.conditions.length; });
         crew.problem = '';
         crew.boosts = CrewCheck.getBoosts(crew.slots, crew.supports);
         crew.boosts.forEach(function(boost) {
-            boost.note = boost.stackable ? (boost.unused ? 'Only two count, one is stackable.' : 'Both count, one is stackable.') :
+            boost.note = boost.members.length === 1 ? 'No overlap' : boost.stackable ? (boost.unused ? 'Only two count, one is stackable.' : 'Both count, one is stackable.') :
                 boost.members.some(function(member) { return member.override; }) ? 'Only one counts, the marked ones can replace it.' :
                 'Only the first one that you use counts.';
             boost.members.forEach(function(member) {
@@ -658,6 +675,16 @@ window.angular.module('optc').run(function($rootScope, $state, $storage) {
                     (member.override ? '\nCan replace the active boost.' : '');
             });
         });
+        crew.boostGroups = [ ];
+        crew.boosts.forEach(function(boost) {
+            var group = crew.boostGroups.filter(function(group) { return group.note === boost.note; })[0];
+            if (!group) crew.boostGroups.push(group = { note: boost.note, boosts: [ ] });
+            group.boosts.push(boost);
+        });
+        crew.boostGroups.sort(function(a, b) { return (a.note === 'No overlap') - (b.note === 'No overlap'); });
+        crew.missing = crew.members.reduce(function(sum, member) {
+            return sum + member.conditions.filter(function(condition) { return condition.status === 'missing'; }).length;
+        }, 0);
         crew.unused = crew.boosts.reduce(function(sum, boost) { return sum + boost.unused; }, 0);
         $storage.set('crewSupports', crew.supports);
     };

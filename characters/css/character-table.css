@@ -55,6 +55,10 @@
     flex-wrap: wrap;
 }
 
+#tableContainer:not(.show-tags) .unit-tags {
+    display: none;
+}
+
 /* "+N", a click shows the rest. */
 .unit-more {
     position: relative;
@@ -90,6 +94,11 @@
     border-radius: 8px;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+/* Room of a column that is switched off. */
+#tabulator-table .no-column {
+    border-right: none !important;
 }
 
 /* Special and Captain: effect icons on two lines at most. */
@@ -161,5 +170,28 @@
     .unit-line .unit-tags {
         min-width: 0;
         margin-top: 0;
+    }
+
+    /* Special and Captain on wood, or their types and classes look like those of the character above. */
+    .unit-abilities {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 3px;
+        padding: 1px 0;
+        border-radius: 4px;
+        background: var(--row-wood);
+    }
+
+    .unit-abilities > .game-icon {
+        flex: none;
+        box-sizing: content-box;
+        width: 18px;
+        height: 18px;
+        margin: -1px 0;
+        padding: 2px 4px;
+        border-radius: 4px 0 0 4px;
+        background: color-mix(in srgb, var(--row-gold) 45%, transparent);
+        object-fit: contain;
     }
 }

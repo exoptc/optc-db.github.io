@@ -110,6 +110,25 @@
         else sort();
       };
 
+      // What the list can hide. The first one is also there in the Rumble view, the others belong to the PvE view.
+      $scope.listParts = [
+        { field: 'tags', label: 'Tags' },
+        { field: 'special', label: 'Special', icon: 'SCD' },
+        { field: 'captain', label: 'Captain', icon: 'section-captain' }
+      ];
+      // Phones have their own choice and start without all of them, as each one makes the cards higher.
+      var phone = window.matchMedia('(max-width: 768px)');
+      var getPartsKey = function () { return phone.matches ? 'optc-shown-parts-phone' : 'optc-shown-parts'; };
+      var loadParts = function () {
+        $rootScope.shownParts = Object.assign({ tags: false, special: !phone.matches, captain: !phone.matches }, $storage.get(getPartsKey(), {}));
+      };
+      loadParts();
+      phone.addEventListener('change', function () { $scope.$applyAsync(loadParts); });
+      $scope.togglePart = function (field) {
+        $rootScope.shownParts[field] = !$rootScope.shownParts[field];
+        $storage.set(getPartsKey(), $rootScope.shownParts);
+      };
+
       $scope.toggleDesign = function () {
         $storage.set('optc-design', $rootScope.classic ? 'new' : 'classic');
         window.location.reload();
@@ -976,9 +995,7 @@ $scope.isSailorHybrid =
           stars: "\u2605".repeat(parseInt(unit.stars, 10)),
           plus: /\+$/.test(unit.stars),
           // Staged specials list the cooldown of each stage in their text.
-          cooldowns: $scope.cooldown && !$scope.isSpecialStaged ? getCooldowns($scope.cooldown) : [],
-          captainIcons: details.captain ? Utils.getAbilityIcons(Number(id), "captain") : [],
-          specialIcons: details.special ? Utils.getAbilityIcons(Number(id), "special") : []
+          cooldowns: $scope.cooldown && !$scope.isSpecialStaged ? getCooldowns($scope.cooldown) : []
         };
 
         function getKind(details) {

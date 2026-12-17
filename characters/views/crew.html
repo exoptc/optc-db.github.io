@@ -27,10 +27,17 @@
 </div>
 
 <div class="crew-result">
-    <div class="crew-head">
-        <strong>Crew check</strong> <span class="unit-tag crew-outline">Experimental</span>
-        <button type="button" ng-if="$root.crew.size" ng-click="$root.crew.clear()">Clear</button>
+    <div class="crew-tabs">
+        <button type="button" ng-click="$root.crew.tab = 'check'" aria-pressed="{{$root.crew.tab === 'check'}}">Crew check
+            <span class="crew-tab-count missing" ng-if="$root.crew.missing" title="Conditions that are not met">{{$root.crew.missing}}</span></button>
+        <button type="button" ng-click="$root.crew.tab = 'buffs'" aria-pressed="{{$root.crew.tab === 'buffs'}}">Buff Uniqueness Check
+            <span class="crew-tab-count unsure" ng-if="$root.crew.unused" title="Boosts that do not count">{{$root.crew.unused}}</span></button>
         <button type="button" class="crew-close" ng-click="$root.crew.toggle()" title="Close crew check" aria-label="Close crew check"><i class="material-icons">close</i></button>
+    </div>
+    <div class="crew-head">
+        <span class="unit-tag crew-outline">Experimental</span>
+        <span class="crew-note" ng-if="$root.crew.tab === 'buffs' && $root.crew.boosts.length">{{$root.crew.boosts.length}} different</span>
+        <button type="button" ng-if="$root.crew.size" ng-click="$root.crew.clear()">Clear</button>
     </div>
 
     <p class="crew-hint" role="status" ng-if="$root.crew.picking !== null">
@@ -46,17 +53,20 @@
         Add characters with + in the list. Select a slot first to fill that one.
     </p>
 
-    <p class="crew-hint" ng-if="$root.crew.size && !$root.crew.members.length">{{$root.crew.loading ? 'Loading abilities ...' : 'No conditions about the crew.'}}</p>
+    <p class="crew-hint" ng-if="$root.crew.size && !($root.crew.tab === 'buffs' ? $root.crew.boosts : $root.crew.members).length">{{$root.crew.loading ?
+        'Loading abilities ...' : $root.crew.tab === 'buffs' ? 'No boosts in this crew.' : 'No conditions about the crew.'}}</p>
 
-    <div class="crew-member" ng-repeat="member in $root.crew.members track by member.slot">
-        <a class="crew-name" ui-sref="main.search.view({ id: member.id })">
-            <img unit-thumbnail="{{member.id}}" alt="" /> {{member.name}}
-        </a>
+    <div class="crew-member" ng-if="$root.crew.tab === 'check'" ng-repeat="member in $root.crew.members track by member.slot">
+        <h3 class="crew-name">
+            <a ui-sref="main.search.view({ id: member.id })"><img unit-thumbnail="{{member.id}}" alt="" /> {{member.name}}</a>
+            <span class="crew-summary {{item.status}}" ng-repeat="item in member.summary" data-tip="{{$root.crew.statuses[item.status].label}}"><i
+                class="material-icons" role="img" aria-label="{{$root.crew.statuses[item.status].label}}">{{$root.crew.statuses[item.status].icon}}</i>{{item.status === 'missing' || item.status === 'unsure' ? item.count : ''}}</span>
+        </h3>
 
         <div class="crew-condition {{condition.status}}" ng-repeat="condition in member.conditions">
             <button type="button" class="crew-why" data-tip="{{condition.tip}}">
                 <i class="material-icons" role="img" aria-label="{{$root.crew.statuses[condition.status].label}}">{{$root.crew.statuses[condition.status].icon}}</i>
-                <span ng-repeat="section in condition.sections" role="img" aria-label="{{section.name}}" ng-bind-html="$root.crew.sectionIcons[section.name] | icon"></span>
+                <span class="crew-section" ng-repeat="section in condition.sections" role="img" aria-label="{{section.name}}" ng-bind-html="$root.crew.sectionIcons[section.name] | icon"></span>
             </button>
             <div class="crew-lists">
                 <span class="crew-list" ng-repeat="group in condition.lists">
@@ -67,11 +77,11 @@
                         aria-label="As support of this character" ng-bind-html="'section-support-button' | icon"></span>
                     <span ng-if="group.each">one of each</span>
                     <span ng-if="group.sameType">of the same type</span>
-                    <span ng-repeat="kind in group.kinds | limitTo: (group.all ? 99 : 6)" ng-attr-data-tip="{{kind.icon ? kind.value : undefined}}"
-                        class="{{kind.icon ? 'crew-kind-icon' : 'unit-tag ' + (kind.tagClass || 'crew-outline')}}"><span
+                    <span ng-repeat="kind in group.kinds | limitTo: (group.all ? 99 : group.limit)" ng-attr-data-tip="{{kind.icon ? kind.value : undefined}}"
+                        class="{{kind.icon ? 'crew-kind-icon' : 'unit-tag ' + (kind.tagClass || 'crew-outline')}}" ng-class="{ 'crew-present': group.present.includes(kind) }"><span
                         ng-if="kind.icon" role="img" aria-label="{{kind.value}}" ng-bind-html="kind.icon | icon"></span>{{kind.icon ? '' : kind.value}}</span>
-                    <button type="button" ng-if="group.kinds.length > 6 && !group.all" ng-click="group.all = true"
-                        title="Show all">+{{group.kinds.length - 6}}</button>
+                    <button type="button" ng-if="group.kinds.length > group.limit && !group.all" ng-click="group.all = true"
+                        title="Show all">+{{group.kinds.length - group.limit}}</button>
                     <span ng-if="group.support === 'too'" class="crew-kind-icon" data-tip="In the crew or as support of this character">or <span role="img"
                         aria-label="as support of this character" ng-bind-html="'section-support-button' | icon"></span></span>
                     <button type="button" class="crew-search" ng-if="condition.status !== 'met' && group.have < group.count && !(group.support === 'only' && member.slot === 1)"
@@ -79,7 +89,7 @@
                         ng-click="group.support === 'only' ? $root.crew.selectSupport(member.slot, search.query) : $root.crew.search(search.query)" title="Find {{search.label}}"
                         aria-label="Find {{search.label}}"><i class="material-icons">search</i></button>
                     <span class="crew-note" ng-if="group.repeated">The same character may only count once.</span>
-                    <span class="crew-note" ng-if="group.unknown.length">Not checked: {{group.unknown.join(', ')}}</span>
+                    <span class="crew-note" ng-if="group.unknown.length && condition.status !== 'met'">Not checked: {{group.unknown.join(', ')}}</span>
                 </span>
                 <span class="crew-note" ng-if="condition.note" ng-bind-html="condition.note | decorate"></span>
                 <div ng-if="condition.support">
@@ -87,7 +97,7 @@
                         class="crew-helper" unit-thumbnail="{{condition.support}}" alt="{{$root.crew.getName(condition.support)}}" /></a>
                     activates Super {{condition.activation}}
                 </div>
-                <span class="crew-list" ng-repeat="buff in condition.helpers">
+                <span class="crew-list crew-buff" ng-class="{ 'missing-buff': buff.isMissing }" ng-repeat="buff in condition.helpers">
                     <span ng-bind-html="buff.name | decorate"></span>
                     <strong ng-if="buff.min || buff.value > 1">{{buff.value}}x{{buff.min ? ' / ' + buff.min + 'x' : ''}}</strong>
                     <a ng-repeat="id in buff.by track by $index" ui-sref="main.search.view({ id: id })" data-tip="{{$root.crew.getName(id)}}"><img
@@ -99,23 +109,20 @@
         </div>
     </div>
 
-    <div class="crew-boosts" ng-if="$root.crew.boosts.length">
-        <div class="crew-head">
-            <strong>Buff Uniqueness Check</strong> <span class="unit-tag crew-outline">Experimental</span>
-            <span class="crew-boost-count" ng-class="{ 'has-unused': $root.crew.unused }">{{$root.crew.boosts.length}} different{{$root.crew.unused ? ', ' + $root.crew.unused + ' unused' : ''}}</span>
-        </div>
-        <div class="crew-list crew-boost" ng-repeat="boost in $root.crew.boosts" ng-if="boost.members.length > 1">
-            <span data-tip="{{boost.name}}"><span ng-if="boost.icon" role="img" aria-label="{{boost.name}}" ng-bind-html="boost.icon | icon"></span>{{boost.label}}</span>
-            <span ng-repeat="member in boost.members track by $index" data-tip="{{member.tip}}"><a
-                ui-sref="main.search.view({ id: member.id })"><img class="crew-helper" unit-thumbnail="{{member.id}}"
-                alt="{{$root.crew.getName(member.id)}}" /></a><span ng-if="member.isSupport" role="img"
-                aria-label="support" ng-bind-html="'section-support-button' | icon"></span> {{member.strength}}<i
-                class="material-icons" ng-if="member.override" role="img" aria-label="can replace the active boost">autorenew</i></span>
-            <span class="crew-note">{{boost.note}}</span>
-        </div>
-        <div class="crew-list crew-boost">
-            <span ng-repeat="boost in $root.crew.boosts" ng-if="boost.members.length === 1" data-tip="{{boost.members[0].tip}}"><span
-                ng-if="boost.icon" role="img" aria-label="{{boost.name}}" ng-bind-html="boost.icon | icon"></span>{{boost.label}}</span>
+    <div class="crew-member" ng-if="$root.crew.tab === 'buffs'" ng-repeat="group in $root.crew.boostGroups track by group.note">
+        <h3 class="crew-name">{{group.note}}</h3>
+        <div>
+            <div class="crew-condition crew-boost" ng-class="{ unsure: boost.unused }" ng-repeat="boost in group.boosts">
+                <span class="crew-boost-icon" data-tip="{{boost.name}}"><span ng-if="boost.icon" role="img" aria-label="{{boost.name}}" ng-bind-html="boost.icon | icon"></span></span>
+                <div class="crew-lists">
+                    <span ng-if="boost.label">{{boost.label}}</span>
+                    <span class="crew-list crew-buff" ng-repeat="member in boost.members track by $index" data-tip="{{member.tip}}"><a
+                        ui-sref="main.search.view({ id: member.id })"><img class="crew-helper" unit-thumbnail="{{member.id}}"
+                        alt="{{$root.crew.getName(member.id)}}" /></a><span ng-if="member.isSupport" role="img"
+                        aria-label="support" ng-bind-html="'section-support-button' | icon"></span><span ng-if="member.strength">{{member.strength}}</span><i
+                        class="material-icons" ng-if="member.override" role="img" aria-label="can replace the active boost">autorenew</i></span>
+                </div>
+            </div>
         </div>
     </div>
 </div>

@@ -100,21 +100,42 @@
         z-index: 5;
         background: var(--bg-primary);
         display: grid;
-        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-template-columns: repeat(24, minmax(0, 1fr));
         gap: 0 8px;
         padding: 8px;
         border-top: 1px solid var(--border-color);
     }
 
     #queryContainer > button, #queryContainer > a {
-        grid-area: 3 / span 2;
+        grid-area: 3 / span 3;
         min-height: 44px;
         margin: 0;
     }
 
+    /* From left to right: filters, order, the switches of the list, crew, more. */
     #queryContainer > #filterToggle {
-        grid-column: span 5;
-        gap: 8px;
+        grid-column: 1 / span 6;
+        gap: 6px;
+        padding-inline: 4px;
+        font-size: 14px;
+    }
+
+    #filterToggle > .filter-section-badge, #crewToggle > .filter-section-badge {
+        margin-left: 0;
+    }
+
+    #filterToggle:not([aria-expanded="true"]):has(> .filter-section-badge) > .material-icons {
+        display: none;
+    }
+
+    /* Order and switches are for the list behind the open filters. */
+    #queryContainer > #filterToggle[aria-expanded="true"] {
+        grid-column-end: span 18;
+        font-size: 16px;
+    }
+
+    #filterToggle[aria-expanded="true"] ~ :is(#sortButton, .list-switch) {
+        display: none !important;
     }
 
     #queryContainer > #filterToggle[aria-expanded="true"] {
@@ -123,7 +144,7 @@
     }
 
     #queryContainer > #sortButton {
-        grid-area: 3 / span 2;
+        grid-area: 3 / 7 / auto / span 3;
         position: relative;
         display: flex;
         align-items: center;
@@ -135,8 +156,12 @@
         background: var(--bg-secondary);
     }
 
+    #sortButton > .material-icons {
+        font-size: 18px;
+    }
+
     #sortButton > .material-icons:nth-child(2) {
-        font-size: 16px;
+        font-size: 14px;
     }
 
     #sortButton:focus-within {
@@ -151,24 +176,78 @@
         opacity: 0;
     }
 
-    #queryContainer > #crewToggle.tool {
-        grid-area: 3 / 8 / auto / span 3;
+    #queryContainer > :is(.list-switch, #crewToggle).tool {
+        grid-area: 3 / 10 / auto / span 3;
         display: flex;
         flex-direction: row;
+        gap: 4px;
         height: 44px;
         margin: 0;
         padding: 0;
         font-size: 14px;
     }
 
+    /* One group, the margins bridge the gaps of the grid. */
+    #queryContainer > #specialToggle.tool {
+        grid-column-start: 13;
+        margin-left: -9px;
+        border-radius: 0;
+    }
+
+    #queryContainer > #captainToggle.tool {
+        grid-column-start: 16;
+        margin-left: -9px;
+        border-radius: 0 4px 4px 0;
+    }
+
+    #queryContainer > #tagsToggle.first:not(.last) {
+        border-radius: 4px 0 0 4px;
+    }
+
+    #queryContainer > #tagsToggle.last {
+        grid-column-end: span 9;
+    }
+
+    #queryContainer > .list-switch.active + .list-switch.active {
+        border-left-color: var(--bg-primary);
+    }
+
+    #queryContainer > .list-switch > .material-icons {
+        font-size: 20px;
+    }
+
+    #queryContainer > #crewToggle.tool {
+        grid-column-start: 19;
+    }
+
+    #crewToggle > .crew-icon {
+        margin: 0;
+    }
+
+    /* Only the icons fit. */
+    @media (max-width: 599px) {
+        #queryContainer > :is(.list-switch:not(.last.first), #crewToggle) > span:last-of-type:not(.filter-section-badge), #crewToggle > .crew-icon + span {
+            position: absolute;
+            clip-path: inset(50%);
+        }
+    }
+
     @media (max-width: 359px) {
-        #crewToggle > .crew-icon {
-            display: none;
+        #queryContainer {
+            column-gap: 4px;
+        }
+
+        #queryContainer > :is(#specialToggle, #captainToggle).tool {
+            margin-left: -5px;
+        }
+
+        #queryContainer > #sortButton > .material-icons {
+            font-size: 14px;
         }
     }
 
     #queryContainer > #toolsToggle {
-        grid-column: 11 / span 2;
+        grid-column: 22 / span 3;
     }
 
     /* Safari zooms into fields with a font below 16px. */
@@ -182,7 +261,7 @@
     }
 
     #queryContainer > #clearQuery {
-        grid-area: 4 / 11 / auto / -1;
+        grid-area: 4 / 21 / auto / -1;
         justify-self: end;
         width: 44px;
         margin-top: 8px;
@@ -190,9 +269,9 @@
         background: none;
     }
 
-    /* Two rows of four. */
+    /* Two rows of three. */
     #queryContainer > .tool {
-        grid-area: auto / span 3;
+        grid-area: auto / span 8;
         flex-direction: column;
         gap: 2px;
         margin-bottom: 8px;
@@ -254,6 +333,17 @@
 @media (min-width: 769px) {
     #mainContainer {
         grid-template-columns: 275px minmax(0, 1fr);
+    }
+
+    /* Both sides have lines at different heights, which would run into each other. */
+    #leftContainer {
+        border-right: 1px solid var(--border-tertiary);
+    }
+
+    /* Starts below the search box and the active filters. */
+    #tabulator-table {
+        left: 10px;
+        width: calc(100% - 10px) !important;
     }
 }
 
@@ -338,7 +428,8 @@
     pointer-events: none;
 }
 
-#picker + .search-count {
+/* "Clear" already moves what follows it onto the field. */
+#queryContainer:not(:has(> #clearQuery)) > .search-count {
     margin-left: -96px;
 }
 
@@ -352,9 +443,139 @@
     color: var(--text-secondary) !important;
 }
 
-#queryContainer > .tool {
-    min-width: 38px;
-    min-height: 38px;
+@media (min-width: 769px) {
+    #queryContainer > .tool {
+        min-width: 38px;
+        min-height: 38px;
+    }
+}
+
+/* Switched on or off has to be visible at a glance. */
+#queryContainer > :is(.list-switch, #crewToggle, .fuzzy-toggle):not(.active) {
+    color: var(--text-secondary);
+}
+
+#queryContainer > .tool.active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #11111b;
+}
+
+#queryContainer > .tool.active > i {
+    color: inherit;
+}
+
+#queryContainer > .tool.active > .filter-section-badge {
+    background: #11111b;
+    color: #fff;
+}
+
+.switch-icon > .game-icon {
+    display: block;
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+.list-switch:not(.active) > .switch-icon {
+    filter: grayscale(1);
+    opacity: 0.6;
+}
+
+/* What the list shows: one group of switches as high as the search box, apart from the other tools. */
+@media (min-width: 769px) {
+    #queryContainer > .list-switch {
+        gap: 7px;
+        height: 40px;
+        margin: 0 0 0 -2px;
+        padding: 0 12px;
+        border: 2px solid var(--accent);
+        border-radius: 0;
+    }
+
+    #queryContainer > .list-switch.first {
+        margin-left: 8px;
+        border-radius: 20px 0 0 20px;
+    }
+
+    #queryContainer > .list-switch.last {
+        margin-right: 16px;
+        border-radius: 0 20px 20px 0;
+    }
+
+    #queryContainer > .list-switch.first.last {
+        border-radius: 20px;
+    }
+
+    /* Two that are on next to each other stay two. */
+    #queryContainer > .list-switch.active + .list-switch.active {
+        border-left-color: var(--bg-primary);
+    }
+
+    #queryContainer > .list-switch:not(.active) {
+        color: var(--text-primary);
+    }
+
+    #queryContainer > .list-switch > .material-icons {
+        font-size: 20px;
+    }
+
+    #queryContainer > .list-switch > span {
+        display: inline-flex;
+        margin: 0;
+    }
+
+    .list-switch::after {
+        content: "";
+        width: 30px;
+        height: 18px;
+        border-radius: 9px;
+        background: radial-gradient(circle at 9px, var(--bg-primary) 6px, transparent 6.5px) var(--text-secondary);
+    }
+
+    .list-switch.active::after {
+        background: radial-gradient(circle at 21px, #fff 6px, transparent 6.5px) #11111b;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1699px) {
+    .pick-label, #queryContainer > .list-switch > :is(.switch-icon, .material-icons) {
+        display: none;
+    }
+}
+
+/* Too narrow for one line: the search and the switches get their own. */
+@media (min-width: 769px) and (max-width: 1499px) {
+    #queryContainer {
+        flex-wrap: wrap;
+        row-gap: 8px;
+    }
+
+    #queryContainer > #picker {
+        flex-basis: calc(100% - 350px);
+    }
+
+    #queryContainer > .list-switch.last {
+        margin-right: 0;
+    }
+
+    #queryContainer > .list-switch.last + .tool {
+        margin-left: 0;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 899px) {
+    .list-switch::after {
+        display: none;
+    }
+}
+
+/* A finger leaves the hover behind, which looks like switched on. */
+@media (hover: none) {
+    #queryContainer > :is(button, a):not(.active):hover {
+        border-color: var(--border-color);
+        background-color: var(--bg-secondary);
+    }
 }
 
 .filter-suggestions {
@@ -547,8 +768,9 @@
     color: var(--accent);
 }
 
+/* The four classes of the beginning, the four that came later, the kinds of units. */
 #class-filter .icon-filters {
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(4, 1fr);
 }
 
 #more-classes .icon-filters {
@@ -665,18 +887,23 @@
     grid-column: 1 / -1;
 }
 
-/* Ability rows, one open at a time, on wood like the Character Details of the game. */
-.ability-rows {
+/* Wood like the Character Details of the game. */
+.ability-rows, #crewPanel, .unit-abilities {
     --row-gold: color-mix(in srgb, #d8a128 75%, var(--btn-gold));
     --row-slot: color-mix(in srgb, #7a4a1c 30%, var(--bg-tertiary));
     --row-on-gold: #2b1a05;
+    --row-wood: color-mix(in srgb, #b8762f 25%, var(--bg-secondary));
+}
+
+/* Ability rows, one open at a time. */
+.ability-rows {
     padding: 4px;
-    background: color-mix(in srgb, #b8762f 25%, var(--bg-secondary));
+    background: var(--row-wood);
     border-block: 2px solid var(--row-gold);
 }
 
 /* Gold text is too pale on light wood. */
-.light-mode:not(.frappe) .ability-rows {
+.light-mode:not(.frappe) :is(.ability-rows, #crewPanel, .unit-abilities) {
     --row-gold: #6b4310;
     --row-slot: color-mix(in srgb, #b8762f 12%, var(--bg-primary));
     --row-on-gold: #fff;

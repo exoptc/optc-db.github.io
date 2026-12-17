@@ -93,9 +93,25 @@
 					}).join('') + getRest(tags.slice(shown.length), id) + '</div>' : '';
 				};
 
+				var abilityIcons = {};
+				var getAbilityIcons = function(id, target) {
+					var cache = abilityIcons[target] = abilityIcons[target] || {};
+					if (!(id in cache)) cache[id] = window.details[id] ? Utils.getAbilityIcons(id, target) : [];
+					return cache[id];
+				};
+
+				// Cards have no columns: a line of icons for each part that is switched on.
+				var getAbilityLines = function(id, width) {
+					if (rumbleView || !CharUtils.detailsLoaded) return '';
+					return scope.listParts.slice(1).map(function(part) {
+						var icons = $rootScope.shownParts[part.field] ? getAbilityIcons(id, part.field) : [];
+						return icons.length ? '<div class="unit-abilities icons-only" title="' + part.label + '">' + Utils.getIcon(part.icon) +
+							getIconList(icons, Math.floor((width - 31) / 25), id) + '</div>' : '';
+					}).join('');
+				};
+
 				// Display only: in the row data they would shift the positions of the other columns.
-				var getAbilityColumn = function(title, iconsPerLine, getIcons) {
-					var cache = {};
+				var getAbilityColumn = function(title, iconsPerLine, target) {
 					return {
 						title: title,
 						field: title.toLowerCase(),
@@ -107,9 +123,7 @@
 						minWidth: iconsPerLine * 25 + 9,
 						formatter: function(cell) {
 							var id = parseInt(cell.getData().col0, 10);
-							if (!CharUtils.detailsLoaded) return '';
-							if (!(id in cache)) cache[id] = window.details[id] ? getIcons(id) : [];
-							return getIconList(cache[id], 2 * iconsPerLine, id);
+							return CharUtils.detailsLoaded ? getIconList(getAbilityIcons(id, target), 2 * iconsPerLine, id) : '';
 						}
 					};
 				};
@@ -194,7 +208,7 @@
 									var cost = rumbleView ? data.rumbleCost : data.col4;
 									return start + '<span class="unit-id">' + id + '</span></div>' +
 										'<div class="unit-name-sub"><span>' + (parts[1] || '') + '</span>' + (cost ? '<span class="unit-id">Cost ' + cost + '</span>' : '') + '</div>' +
-										getFactsAndTags(id, data, dtColumns, width - 72) + '</div></div>';
+										getFactsAndTags(id, data, dtColumns, width - 72) + getAbilityLines(id, width - 72) + '</div></div>';
 								} catch (e) {
 									var data = cell.getRow().getData();
 									return '<span>' + (data.col1 || "") + '</span>';
@@ -273,17 +287,20 @@
 						});
 					} else if (rumbleView) {
 						columns.splice(-1, 0,
-							getAbilityColumn('Ability', 4, function(id) { return Utils.getAbilityIcons(id, 'rumbleAbility'); }),
-							getAbilityColumn('Special', 4, function(id) { return Utils.getAbilityIcons(id, 'rumbleSpecial'); }),
-							getAbilityColumn('Resistance', 4, function(id) { return Utils.getAbilityIcons(id, 'rumbleResistance'); })
+							getAbilityColumn('Ability', 4, 'rumbleAbility'),
+							getAbilityColumn('Special', 4, 'rumbleSpecial'),
+							getAbilityColumn('Resistance', 4, 'rumbleResistance')
 						);
 					} else {
 						// Additional columns take their room from these two.
 						var iconsPerLine = dtColumns.length > 8 ? 4 : 6;
-						columns.splice(-1, 0,
-							getAbilityColumn('Special', iconsPerLine, function(id) { return Utils.getAbilityIcons(id, 'special'); }),
-							getAbilityColumn('Captain', iconsPerLine, function(id) { return Utils.getAbilityIcons(id, 'captain'); })
-						);
+						var parts = [ getAbilityColumn('Special', iconsPerLine, 'special'), getAbilityColumn('Captain', iconsPerLine, 'captain') ];
+						var isShown = function(col) { return $rootScope.shownParts[col.field]; };
+						columns.splice.apply(columns, [-1, 0].concat(parts.filter(isShown)));
+						// Switched off, they are empty room at the end: the others keep their width and move to the left.
+						parts.filter(function(col) { return !isShown(col); }).forEach(function(col) {
+							columns.push(Object.assign(col, { title: '', headerTooltip: false, cssClass: 'no-column', formatter: function() { return ''; } }));
+						});
 					}
 					columns.unshift({
 						title: 'To Crew',
@@ -308,6 +325,8 @@
 					});
 				};
 				
+				var getLogCell = function(row) { return row.getCell('col' + (scope.table.columns.length - 1)); };
+
 				var displayed = scope.table.data;
 				window.charTable = new Tabulator("#tabulator-table", {
 					data: transformData(displayed),
@@ -323,8 +342,8 @@
 						var data = row.getData();
 						var id = String(parseInt(data.col0, 10)); // Normalize to integer string
 						var cells = row.getCells();
-						var lastCell = cells[cells.length - 1];
-						var existingWrapper = lastCell && lastCell.getElement().querySelector('label.checkbox-cl');
+						var logCell = getLogCell(row);
+						var existingWrapper = logCell && logCell.getElement().querySelector('label.checkbox-cl');
 						var checkbox = null;
 
 						if (existingWrapper) {
@@ -364,9 +383,7 @@
 
 						wrapper.appendChild(checkbox);
 
-						if (cells.length > 0) {
-							cells[cells.length - 1].getElement().appendChild(wrapper);
-						}
+						if (logCell) logCell.getElement().appendChild(wrapper);
 
 						// Handle lazy-loaded images
 						for (var i = 0; i < cells.length; i++) {
@@ -387,8 +404,8 @@
 				});
 				
 				window.charTable.on('rowClick', function(e, row) {
-					// The last column has the checkbox of the Character Log. Selecting text ends with a click as well.
-					if (row.getCells().pop().getElement().contains(e.target) || String(window.getSelection())) return;
+					// The checkbox of the Character Log. Selecting text ends with a click as well.
+					if (getLogCell(row).getElement().contains(e.target) || String(window.getSelection())) return;
 					var id = parseInt(row.getData().col0, 10);
 					if (e.target.closest('.crew-add')) return $rootScope.$apply(function() { $rootScope.crew.add(id); });
 					if (e.target.closest('.unit-more')) {
@@ -437,6 +454,7 @@
 					var showTab = function() {
 						if (rumbleView === (openTab === 'rumble-filters')) return;
 						rumbleView = !rumbleView;
+						$rootScope.$applyAsync(function() { $rootScope.isRumbleView = rumbleView; });
 						rebuildColumns();
 					};
 					$('#leftContainer').on('show.bs.collapse', '#pve-filters, #rumble-filters', function(e) {
@@ -461,7 +479,7 @@
 					// After the list is on the screen, which does not need them.
 					requestAnimationFrame(function() { setTimeout(CharUtils.loadDetails); });
 					if (!classic) CharUtils.detailsReady.then(function() {
-						if (!showsCards()) window.charTable.getRows().forEach(function(row) { row.reformat(); });
+						if (!showsCards() || $rootScope.shownParts.special || $rootScope.shownParts.captain) window.charTable.getRows().forEach(function(row) { row.reformat(); });
 					});
 
 					function showRows(rows) {
@@ -472,6 +490,17 @@
 					showRows(scope.table.data);
 					// Filtering selects existing rows, so a shallow comparison is enough.
 					scope.$watchCollection('table.data', showRows);
+				});
+
+				// The table keeps the height of the rows. Runs after the digest, which changes the class.
+				scope.$watchCollection(function() { return $rootScope.shownParts; }, function(shown, before) {
+					if (shown === before) return;
+					var firstRow = window.charTable.getRows('visible')[0];
+					setTimeout(function() {
+						if (shown.special !== before.special || shown.captain !== before.captain) rebuildColumns();
+						else window.charTable.redraw(true);
+						if (firstRow) window.charTable.scrollToRow(firstRow, 'top');
+					});
 				});
 
 				// The initial character log is already included by rowFormatter.
@@ -643,6 +672,8 @@ directives.animateCollapse = function ($timeout, $document, $rootScope) {
 		scope: {},
 		link: function (scope, element, attrs) {
 			scope.faClasses = attrs.faClasses || "material-icons material-icons-chevron-right";
+			// Sections that start open never send an event.
+			if (element.next().hasClass("in")) scope.faClasses += " material-icons-chevron-rotated";
 
 			// Delegate to document-level events so chevron syncs with any trigger (click, Toggle All, jQuery)
 			if (!$document.isAnimateCollapseHandlerAdded) {

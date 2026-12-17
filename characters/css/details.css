@@ -422,9 +422,8 @@
     padding: 0 12px 6px;
 }
 
-.ability-bar .ability-icons {
-    flex: 1 1 100%;
-    color: var(--modal-text-primary);
+.ability-bar:not(:has(> *)) {
+    display: none;
 }
 
 .stage-switch {
@@ -579,11 +578,6 @@
     /* Between them, a click still reaches the title below and folds the card. */
     .ability-bar > * {
         pointer-events: auto;
-    }
-
-    .ability-bar .ability-icons {
-        flex: 0 1 auto;
-        order: -1;
     }
 
     .stage-switch {

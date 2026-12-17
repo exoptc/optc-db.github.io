@@ -47,8 +47,15 @@
 
     <span class="search-count">{{table.data.length | number}} units</span>
 
-    <button type="button" class="tool" ng-click="query = getRandChar();" title="Random character">
-        <i class="material-icons">shuffle</i><span class="phone-only">Random</span>
+    <button type="button" id="{{::part.field}}Toggle" class="tool list-switch" ng-if="::!$root.classic"
+        ng-repeat="part in $root.isRumbleView ? listParts.slice(0, 1) : listParts"
+        ng-class="{ active: $root.shownParts[part.field], first: $first, last: $last }" ng-click="togglePart(part.field)"
+        aria-pressed="{{$root.shownParts[part.field]}}" title="Show or hide {{::part.label}} in the list">
+        <i class="material-icons" ng-if="::!part.icon">sell</i><span class="switch-icon" ng-if="::part.icon" ng-bind-html="::(part.icon | icon)"></span><span>{{::part.label}}</span>
+    </button>
+
+    <button type="button" class="tool" ng-if="::$root.classic" ng-click="$parent.query = getRandChar();" title="Random character">
+        <i class="material-icons">shuffle</i>
     </button>
 
     <button type="button" class="tool" popover-trigger="mouseenter" popover-placement="bottom"
@@ -100,7 +107,7 @@
 <section id="crewPanel" aria-label="Crew check" ng-if="$root.crew.open"
     ng-include="'views/crew.html'"></section>
 
-<div id="tableContainer">
+<div id="tableContainer" ng-class="{ 'show-tags': $root.shownParts.tags }">
     <character-table></character-table>
     <div class="no-characters" role="status" ng-if="table.data.length === 0">
         <!-- With `src` it would load without being shown. -->

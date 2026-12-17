@@ -58,6 +58,13 @@ describe("Crew check", () => {
         expect(check(details, [FIGHTER, SLASHER, ROYAL])).toMatchObject({ status: "missing", groups: [{ have: 2 }] })
     })
 
+    test("tells which of the wanted kinds are in the crew", () => {
+        const details = { captain: "If your crew has 3+ Fighter, Slasher or Shooter characters, boosts ATK by 5x" }
+        const present = (...args) => check(...args).groups[0].present.map(kind => kind.value)
+        expect(present(details, [SHOOTER, FIGHTER, ROYAL])).toEqual(["Fighter", "Shooter"])
+        expect(present(details, [ROYAL])).toEqual([])
+    })
+
     test("finds shortened tags and types", () => {
         expect(check({ special: "If your crew has 1+ [Royalty] characters, boosts ATK" }, [ROYAL]).status).toBe("met")
         expect(check({ special: "If your crew has 2 or more [DEX] characters, boosts ATK" }, [SLASHER, SHOOTER]).status).toBe("met")
