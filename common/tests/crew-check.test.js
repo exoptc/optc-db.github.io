@@ -187,6 +187,8 @@ describe("Crew check", () => {
             const parameters = window.Utils.generateSearchParameters(search.query)
             const condition = { groups: [{ count: 1, kinds: [kind], unknown: [] }] }
             return ids.some(id => {
+                // The list also finds dual units by the types of their characters, which do not count in a crew.
+                if (kind.field === "type" && window.units[id + "-1"] && window.units[id].class) return false
                 const found = [id, id + "-1", id + "-2"].some(key => window.units[key] && window.units[key].class &&
                     window.Utils.checkUnitMatchSearchParameters(window.units[key], parameters))
                 return found !== (CrewCheck.evaluate(condition, [id], 0).status === "met")
@@ -307,6 +309,43 @@ describe("Crew check", () => {
         const either = { superSpecialCriteria: "Can be launched as crewmate. Your crew must have 2 Slasher or Striker characters; or your crew must consist of " + list }
         expect(check(either, [FIGHTER, SLASHER, ROYAL]).status).toBe("met")
         expect(check(either, [NAMI]).status).toBe("met")
+    })
+
+    test("a dual unit is one unit without a type", () => {
+        const status = list => check({ special: `If your crew has ${list} characters, boosts ATK by 2x.` }, [4679]).status // Ace & Sabo, QCK and DEX
+
+        expect(status("1+ [DEX]")).toBe("missing")
+        expect(status("1+ [QCK]")).toBe("missing")
+        expect(status("1+ Portgas D. Ace")).toBe("met")
+        expect(status("2+ Portgas D. Ace or Sabo")).toBe("missing")
+    })
+
+    test("only the chosen character of a VS unit counts", () => {
+        const [zoro, nusjuro] = ["4529-1", "4529-2"]
+        const counts = list => [zoro, nusjuro].map(id => check({ special: `If your crew has 1+ ${list} characters, boosts ATK by 2x.` }, [id]).status)
+
+        expect(CrewCheck.choose(4529)).toBe(zoro)
+        expect([CrewCheck.getOther(zoro), CrewCheck.getOther(nusjuro), CrewCheck.getOther(4529)]).toEqual([nusjuro, zoro, ""])
+        expect([nusjuro, 4679, 4583].map(CrewCheck.choose)).toEqual([nusjuro, 4679, 4583]) // 4679 is a dual unit
+        expect(counts("[DEX]")).toEqual(["met", "missing"])
+        expect(counts("Cerebral")).toEqual(["missing", "met"])
+        expect(counts("[Straw Hat Pirates]")).toEqual(["met", "missing"])
+        expect(counts("Roronoa Zoro")).toEqual(["met", "missing"])
+        const texts = id => CrewCheck.getConditions(id).map(({ text }) => text)
+        expect(texts(zoro).join()).toContain("has ATK Up")
+        expect(texts(nusjuro).join()).not.toContain("has ATK Up")
+        const boosts = id => CrewCheck.getBoosts([id]).map(({ name }) => name)
+        expect(boosts(zoro)).toContain("ATK Boost")
+        expect(boosts(nusjuro)).not.toContain("ATK Boost")
+        expect(boosts(nusjuro)).toContain("Color Affinity Boost")
+        // Each name belongs to one of the two.
+        const vs = Object.keys(window.units).filter(id => CrewCheck.choose(id) !== id)
+        expect(vs.length).toBeGreaterThan(17)
+        vs.forEach(id => {
+            const isOwn = half => window.families[id].filter(value =>
+                CrewCheck.evaluate({ groups: [{ count: 1, kinds: [{ field: "family", value }], unknown: [] }] }, [half], 0).status === "met")
+            expect(isOwn(id + "-1").concat(isOwn(id + "-2"))).toEqual(window.families[id])
+        })
     })
 
     test("real characters", () => {

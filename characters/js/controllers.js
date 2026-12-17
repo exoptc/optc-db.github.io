@@ -242,6 +242,10 @@
             active.push({ id: 'excl-' + key, category: key, value: filters[key], label: label });
           }
         });
+        if (filters.debuffs) {
+          var names = filters.debuffs.names, min = filters.debuffs.min;
+          active.push({ id: 'debuffs', category: 'debuffs', label: 'Removes ' + (min < names.length ? min + '+ of ' : '') + names.join(', ') });
+        }
         Object.keys(filters.farmable || {}).forEach(function (key) {
           var val = filters.farmable[key];
           if (val !== null && val !== undefined) {
@@ -448,6 +452,7 @@
       };
 
       $scope.revealFilter = function (filter) {
+        if (filter.category === 'debuffs') return Object.assign($rootScope.crew, { open: true, tab: 'debuffs' });
         var section = filter.category === 'custom'
           ? filterSections.filter(function (s) { return s.custom && s.custom.indexOf(filter.target) !== -1; })[0]
           : sectionByCategory[filter.category];

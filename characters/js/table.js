@@ -317,6 +317,8 @@
         }
       }
 
+      if (filters.debuffs && DebuffCheck.countRemoved(id, filters.debuffs.names) < filters.debuffs.min) return false;
+
       // filter by stars
       if (
         filters.stars &&

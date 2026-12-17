@@ -9,18 +9,48 @@ var normalize = function(name) { return Utils.normalizeText(name).toLowerCase().
 
 var flatten = function(value) { return [ ].concat.apply([ ], value); };
 
+// Of a VS unit only the character that the player has chosen is in the crew. Its ID is the one in `window.units`: "4529-2".
+var getUnitId = function(id) { return parseInt(id, 10); };
+var getCharacter = function(id) { return parseInt(String(id).split('-')[1], 10) || 0; };
+
+/** @returns {number|string} The first character of a VS unit, other units stay as they are */
+CrewCheck.choose = function(id) {
+    // Dual units also have two characters, but classes of their own.
+    return window.units[id + '-1'] && !window.units[id]['class'] ? id + '-1' : id;
+};
+
+/** @returns {string} The other character of a VS unit, empty for other units */
+CrewCheck.getOther = function(id) { return getCharacter(id) ? getUnitId(id) + '-' + (3 - getCharacter(id)) : ''; };
+
+// VS units list the families of both characters. What a unit with only one of them has tells which ones are its own.
+var getFamilies = function(id) {
+    var families = window.families[getUnitId(id)] || [ ];
+    if (!getCharacter(id)) return families;
+    var name = window.units[id].name;
+    var alone = Object.keys(window.families).find(function(other) {
+        return window.units[other] && !window.units[other + '-1'] && (window.families[other] || [ ]).includes(name);
+    });
+    return alone ? families.filter(function(family) { return window.families[alone].includes(family); }) : [ name ];
+};
+
+var getDetails = function(id) {
+    var details = Object.assign({ }, window.details[getUnitId(id)]), character = getCharacter(id);
+    if (character) Object.keys(details).forEach(function(key) { details[key] = details[key]?.['character' + character] || details[key]; });
+    return details;
+};
+
 var traits = { };
 
-// What a condition can ask for. Dual and VS units count with both of their characters.
+// What a condition can ask for. A dual unit is one unit with the classes, tags and names of both characters, but without a type.
 var getTraits = function(id) {
     if (traits[id]) return traits[id];
     var forms = [ id, id + '-1', id + '-2' ].map(function(key) { return window.units[key]; }).filter(Boolean);
     var collect = function(key) { return flatten(forms.map(function(form) { return form[key] || [ ]; })); };
     return traits[id] = {
-        type: collect('type'),
+        type: window.units[id + '-1'] && CrewCheck.choose(id) === id ? [ ] : collect('type'),
         'class': collect('class'),
-        tag: Utils.getUnitTags(id),
-        family: (window.families[id] || [ ]).map(normalize)
+        tag: getCharacter(id) ? window.tags[getUnitId(id)][getCharacter(id) - 1] : Utils.getUnitTags(id),
+        family: getFamilies(id).map(normalize)
     };
 };
 
@@ -265,25 +295,40 @@ var STACKABLE = {
     'Color Affinity Boost': 'Stackable: Color Affinity'
 };
 
+/** @returns {number[]} The groups of the regex that have a number like "Turns:", empty if the filter does not read it */
+CrewCheck.getNumberGroups = function(matcher, description) {
+    var number = (matcher.submatchers || [ ]).find(function(submatcher) { return submatcher.description === description; });
+    return number ? number.groups : [ ];
+};
+
 // The strongest boost that the filter finds in a text, 0 for what the filter does not read.
 var getStrength = function(text, matcher) {
     var getNumber = function(match, description) {
-        var number = (matcher.submatchers || [ ]).find(function(submatcher) { return submatcher.description === description; });
-        return Math.max.apply(null, (number ? number.groups : [ ]).map(function(group) { return parseFloat(match[group]) || 0; }).concat(0));
+        return Math.max.apply(null, CrewCheck.getNumberGroups(matcher, description).map(function(group) { return parseFloat(match[group]) || 0; }).concat(0));
     };
     return Array.from(text.matchAll(new RegExp(matcher.regex, 'gi'))).map(function(match) {
         return { value: getNumber(match, 'Multiplier:'), turns: getNumber(match, 'Turns:'), override: /allowing override/i.test(match[0]) };
     }).sort(function(a, b) { return b.value - a.value || b.turns - a.turns; })[0];
 };
 
-// The special without the sentences whose condition the crew does not meet.
-var getActiveSpecial = function(crew, slot, supports) {
-    var special = (window.details[crew[slot]] || { }).special;
-    return parseAbility('Special', special, false).filter(function(condition) {
-        // "If ..., boosts ATK by 2x, by 1.5x otherwise" does something in any case.
-        return /^If/.test(condition.text) && !/\botherwise\b/i.test(condition.text) &&
-            CrewCheck.evaluate(condition, crew, slot, supports).status === 'missing';
-    }).reduce(function(text, condition) { return text.replace(condition.text, ''); }, getTexts(special).join('\n'));
+/**
+ * @param {string} key "special", "captain", "sailor" or "potential"
+ * @returns {string} The ability without the sentences whose condition the crew does not meet
+ */
+var getActiveText = CrewCheck.getActiveText = function(crew, slot, supports, key) {
+    var value = getDetails(crew[slot])[key];
+    // The levels of a sailor ability and the potentials all count, they are not better versions of each other.
+    var hasAll = value && typeof value === 'object' && (key === 'sailor' || key === 'potential');
+    return (hasAll ? flatten(Object.values(value).map(getTexts)) : getTexts(value)).map(function(text) {
+        return parseAbility(key, text, false).filter(function(condition) {
+            return /^If/.test(condition.text) && CrewCheck.evaluate(condition, crew, slot, supports).status === 'missing';
+        }).reduce(function(text, condition) {
+            // "If ..., boosts ATK by 2x, by 1.5x otherwise" and "If ..., reduces Bind duration by 12 turns; reduces Bind duration by 7 turns
+            // otherwise" do something in any case.
+            var otherwise = condition.text.match(/(?:;|^)[^;]*\botherwise\b/i);
+            return text.replace(condition.text, otherwise ? otherwise[0] : '');
+        }, text);
+    }).join('\n');
 };
 
 /**
@@ -297,7 +342,7 @@ CrewCheck.getBoosts = function(crew, supports) {
     var sources = flatten(crew.map(function(id, slot) {
         var support = id && supports && supports[slot];
         // Supports only bring their support ability, not their special.
-        return (id ? [ { id: id, isSupport: false, text: getActiveSpecial(crew, slot, supports) } ] : [ ])
+        return (id ? [ { id: id, isSupport: false, text: getActiveText(crew, slot, supports, 'special') } ] : [ ])
             .concat(support ? { id: support, isSupport: true, text: getActiveSupport(support, id) } : [ ]);
     }));
     var icons = { };
@@ -321,11 +366,13 @@ CrewCheck.getBoosts = function(crew, supports) {
 
 var specials = { };
 
+var getSpecialText = CrewCheck.getSpecialText = function(id) { return getTexts(getDetails(id).special).join('\n'); };
+
 var getSpecialEffects = function(id) {
-    return specials[id] = specials[id] || parseEffects(getTexts((window.details[id] || { }).special).join('\n'));
+    return specials[id] = specials[id] || parseEffects(getSpecialText(id));
 };
 
-var getSupportText = function(id) {
+var getSupportText = CrewCheck.getSupportText = function(id) {
     var support = (window.details[id] || { }).support;
     return support && support[0] ? getTexts(support[0].description).join('\n') : '';
 };
@@ -366,6 +413,7 @@ var getBestBuff = function(sources, name) {
 
 /** @returns {boolean} true if the first unit can be the support of the second, also for one character of dual and VS units */
 CrewCheck.canSupport = function(id, supported) {
+    supported = getUnitId(supported);
     return [ supported, supported + '-1', supported + '-2' ].some(function(key) { return Utils.canSupportUnit(key, id); });
 };
 
@@ -437,7 +485,7 @@ var addOtherCounts = function(condition) {
  * else the text asks for and the crew does not tell, `needsOther` is false if it is an alternative.
  */
 CrewCheck.getConditions = function(id) {
-    var details = window.details[id] || { };
+    var details = getDetails(id);
     var tandem = details.superTandem || { };
     var conditions = getTexts(details.superSpecialCriteria).map(function(text) { return parseCriteria('Super', text); })
         .concat(parseAbility('Captain', details.captain, true))
@@ -578,19 +626,20 @@ CrewCheck.check = function(crew, supports) {
 
 window.CrewCheck = CrewCheck;
 
-window.angular.module('optc').run(function($rootScope, $state, $storage) {
+window.angular.module('optc').run(function($rootScope, $state, $storage, $timeout) {
     if ($rootScope.classic) return;
 
     var stored = $storage.get('crew', [ ]);
     var crew = $rootScope.crew = {
         open: $storage.get('crewOpen', true),
-        tab: 'check', // or 'buffs'
+        tab: 'check', // or 'buffs' or 'debuffs'
         picking: null, // index of the slot that takes the next unit
         picksSupport: false, // ... as its support
         names: CrewCheck.SLOTS,
         order: [ 1, 0, 2, 3, 4, 5 ], // on the screen, as in the game: the friend captain on the left
-        slots: CrewCheck.SLOTS.map(function(name, i) { return window.units[stored[i]] ? stored[i] : null; }),
+        slots: CrewCheck.SLOTS.map(function(name, i) { return window.units[stored[i]] ? CrewCheck.choose(stored[i]) : null; }),
         sectionIcons: { Captain: 'section-captain', Special: 'SCD', Super: 'filter-super', 'Super Tandem': 'orb-TND' },
+        sourceIcons: { special: 'SCD', captain: 'section-captain', sailor: 'section-sailor', potential: 'section-potential', support: 'section-support-button' },
         statuses: {
             met: { icon: 'check_circle', label: 'Met' },
             missing: { icon: 'cancel', label: 'Not met' },
@@ -601,7 +650,43 @@ window.angular.module('optc').run(function($rootScope, $state, $storage) {
     };
 
     crew.supports = $storage.get('crewSupports', [ ]);
+    crew.debuffs = DebuffCheck.getDebuffs();
+    crew.fight = $storage.get('crewFight', { stages: [ { number: 1, debuffs: [ ] } ] });
     crew.getName = function(id) { return window.units[id].name; };
+    crew.getUnitId = getUnitId;
+    crew.getOther = CrewCheck.getOther;
+
+    var getDebuff = function(name) {
+        return flatten(crew.debuffs.map(function(group) { return group.debuffs; })).find(function(debuff) { return debuff.name === name; });
+    };
+
+    // Who can remove the debuffs that the player has entered.
+    var updateFight = crew.updateFight = function() {
+        $storage.set('crewFight', crew.fight);
+        crew.stages = crew.fight.stages.map(function(stage) {
+            var debuffs = stage.debuffs.map(function(entry) {
+                return {
+                    entry: entry, name: entry.name, icon: getDebuff(entry.name).icon,
+                    helpers: DebuffCheck.getHelpers(entry.name, crew.slots, crew.supports).map(function(helper) {
+                        // "by 1-99 turns, 25% of duration" depends on the debuff.
+                        helper.text = helper.turns === Infinity ? 'all' : helper.turns === 99 ? '%' : '-' + helper.turns;
+                        helper.tip = crew.getName(helper.id) + ' (' + helper.source + ')\n' + (helper.turns === Infinity ? 'Removes ' + entry.name :
+                            helper.turns === 99 ? 'Removes a part of ' + entry.name : entry.name + ' ' + helper.text);
+                        return helper;
+                    })
+                };
+            });
+            var names = debuffs.map(function(debuff) { return debuff.name; });
+            return {
+                entry: stage, debuffs: debuffs, left: debuffs.filter(function(debuff) { return !debuff.helpers.length; }).length,
+                searches: CharUtils.detailsLoaded ? DebuffCheck.getSearches(names) : [ ]
+            };
+        });
+        // An empty crew does not need the abilities, the searches do.
+        if (!CharUtils.detailsLoaded && crew.stages.some(function(stage) { return stage.debuffs.length > 1; }))
+            CharUtils.loadDetails().then(function() { $rootScope.$applyAsync(updateFight); });
+        crew.left = crew.stages.reduce(function(sum, stage) { return sum + stage.left; }, 0);
+    };
 
     var update = function() {
         $storage.set('crew', crew.slots);
@@ -610,6 +695,7 @@ window.angular.module('optc').run(function($rootScope, $state, $storage) {
         if (crew.size && !CharUtils.detailsLoaded) {
             if (!crew.loading) CharUtils.loadDetails().then(function() { $rootScope.$applyAsync(update); });
             crew.loading = true;
+            crew.stages = [ ];
             return;
         }
         crew.loading = false;
@@ -687,6 +773,7 @@ window.angular.module('optc').run(function($rootScope, $state, $storage) {
         }, 0);
         crew.unused = crew.boosts.reduce(function(sum, boost) { return sum + boost.unused; }, 0);
         $storage.set('crewSupports', crew.supports);
+        updateFight();
     };
 
     // Without events, they would build the table again. The search box follows the URL.
@@ -712,11 +799,15 @@ window.angular.module('optc').run(function($rootScope, $state, $storage) {
         // From one slot to the next, the query is already the one for supports.
         if (!crew.picksSupport) queryBefore = $state.params.query || '';
         pick(slot, true);
-        setQuery('supports:' + crew.slots[slot] + (filter ? ' ' + filter : ''));
+        setQuery('supports:' + getUnitId(crew.slots[slot]) + (filter ? ' ' + filter : ''));
     };
     crew.put = function(id, slot) {
-        crew.slots[slot] = id;
+        crew.slots[slot] = CrewCheck.choose(id);
         pick(null);
+        update();
+    };
+    crew.switchCharacter = function(slot) {
+        crew.slots[slot] = CrewCheck.getOther(crew.slots[slot]);
         update();
     };
     // Into the selected slot, otherwise into the next empty one.
@@ -760,6 +851,10 @@ window.angular.module('optc').run(function($rootScope, $state, $storage) {
             var filter = CrewCheck.getBuffFilter(name);
             $rootScope.filters.custom.special[filter.group].matchers[filter.matcher].enabled = false;
         });
+        crew.debuffs.forEach(function(group) {
+            group.debuffs.forEach(function(debuff) { $rootScope.filters.custom.special[debuff.group].matchers[debuff.name].enabled = false; });
+        });
+        $rootScope.filters.debuffs = null;
     };
     crew.search = function(query) {
         clearBuffFilters();
@@ -768,6 +863,50 @@ window.angular.module('optc').run(function($rootScope, $state, $storage) {
     crew.searchBuff = function(buff) {
         clearBuffFilters();
         $rootScope.applySuggestion([ CrewCheck.getBuffFilter(buff.name, buff.min) ]);
+    };
+    crew.searchDebuff = function(debuff) {
+        clearBuffFilters();
+        $rootScope.applySuggestion([ { target: 'special', group: getDebuff(debuff.name).group, matcher: debuff.name } ]);
+    };
+    crew.isSearching = function(search) { return angular.equals($rootScope.filters.debuffs, search); };
+    crew.searchDebuffs = function(search) {
+        var isSearching = crew.isSearching(search);
+        clearBuffFilters();
+        if (!isSearching) $rootScope.applySuggestion([ { field: 'debuffs', value: search } ]);
+    };
+    // The list of debuffs opens below the button, which often is at the bottom of the panel.
+    crew.choose = function(index) {
+        crew.choosing = index;
+        $timeout(function() { $('.crew-choose > div').each(function() { this.scrollIntoView({ block: 'nearest' }); }); });
+    };
+    crew.addStage = function() {
+        var last = crew.fight.stages[crew.fight.stages.length - 1];
+        crew.fight.stages.push({ number: (last && last.number || 0) + 1, debuffs: [ ] });
+        updateFight();
+        crew.choose(crew.fight.stages.length - 1);
+    };
+    crew.removeStage = function(stage) {
+        crew.fight.stages.splice(crew.fight.stages.indexOf(stage.entry), 1);
+        crew.choosing = null;
+        updateFight();
+    };
+    crew.hasDebuff = function(stage, name) { return stage.debuffs.some(function(debuff) { return debuff.name === name; }); };
+    crew.addDebuff = function(stage, name) {
+        stage.entry.debuffs.push({ name: name });
+        crew.choosing = null;
+        updateFight();
+        // The pressed button is gone, the next debuff starts here.
+        $timeout(function() {
+            var member = $('.crew-member').eq(crew.fight.stages.indexOf(stage.entry));
+            var plus = member.find('.crew-plus')[0];
+            // Safari scrolls later than the others. On phones, both do not always fit, then the new debuff is the one to see.
+            plus.focus({ preventScroll: true });
+            [ plus, member.find('.crew-condition').last()[0] ].forEach(function(element) { element.scrollIntoView({ block: 'nearest' }); });
+        });
+    };
+    crew.removeDebuff = function(stage, debuff) {
+        stage.entry.debuffs.splice(stage.entry.debuffs.indexOf(debuff.entry), 1);
+        updateFight();
     };
     update();
 
@@ -892,7 +1031,7 @@ window.angular.module('optc').run(function($rootScope, $state, $storage) {
             if (urls.length) element[0].src = urls.shift();
         });
         attributes.$observe('unitThumbnail', function(id) {
-            var paths = Utils.getThumbnailUrl(parseInt(id, 10), '..');
+            var paths = Utils.getThumbnailUrl(getCharacter(id) ? id : getUnitId(id), '..');
             urls = [ paths.jap, '../api/images/common/noimage.png' ];
             element[0].src = paths.glo;
         });

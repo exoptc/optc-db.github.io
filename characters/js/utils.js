@@ -361,6 +361,16 @@ CharUtils.checkMatcher = function(matcher, id) {
 };
 
 /**
+ * @param {string} value What a group of a number-type submatcher has captured in an ability
+ * @returns {number} Infinity for "completely", "99+" and "MAX"
+ */
+CharUtils.parseCapturedNumber = function(value) {
+    value = value.replace(/\?/g, "0"); // "?x", "0.?x"
+    value = value.replace(/,/g, ""); // for "1,500"
+    return value == "completely" || value == "99+" || value == "MAX" ? Infinity : Number(value);
+};
+
+/**
  * Evaluates a submatcher against the match object returned by evaluating the main
  * regex. This performs an "OR" operation among the `groups` specified in the
  * submatcher, as the different groups will likely yield different values, and some
@@ -425,12 +435,7 @@ CharUtils.checkSubmatcher = function(target, submatcher, matchObj, cacheKey, id)
             var capturedValue = matchObj[groupIndex]; // value in the ability being checked
             if (!capturedValue) // skip empty groups (they can be optional groups)
                 continue;
-            capturedValue = capturedValue.replace(/\?/g, "0"); // "?x", "0.?x"
-            capturedValue = capturedValue.replace(/,/g, ""); // for "1,500"
-            if (capturedValue == "completely" || capturedValue == "99+" || capturedValue == "MAX")
-                capturedValue = Infinity;
-
-            capturedValue = Number(capturedValue);
+            capturedValue = CharUtils.parseCapturedNumber(capturedValue);
             if (isNaN(capturedValue)) { // if the regex group catches a non-numerical string
                 console.error(`${matchObj[groupIndex]} is not a number. \nMatcher Name: ${cacheKey}\nGroup Index: ${groupIndex}`)
                 continue;
@@ -679,6 +684,7 @@ CharUtils.resetFilters = function (filters) {
     filters.rumbleCost = [1, 99];
     filters.farmable = {};
     filters.nonFarmable = {};
+    filters.debuffs = null; // from the Debuff Check, {names, min}
     filters.toggle = false;
 
     var labels = window.exclusiveFilterLabels || {};

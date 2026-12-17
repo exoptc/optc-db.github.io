@@ -174,6 +174,25 @@
     border-radius: 50%;
 }
 
+/* Over the corner of the picture, which shows the chosen character of a VS unit. */
+#crewPanel .crew-switch {
+    position: absolute;
+    top: calc(var(--slot) - 22px);
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 22px;
+    padding: 0;
+}
+
+.crew-switch .game-icon {
+    width: 26px;
+    height: 20px;
+    margin: 0;
+    object-fit: contain;
+}
+
 .crew-support img, .crew-support .game-icon {
     width: 100%;
     height: 100%;
@@ -425,6 +444,10 @@
         font-size: 13px;
     }
 
+    .crew-tab-more {
+        display: none;
+    }
+
     .crew-tab-count {
         min-width: 18px;
         padding: 0 5px;
@@ -561,6 +584,131 @@
     font-size: 22px;
 }
 
+/* The debuffs of a fight: what the player enters and who removes it. */
+.crew-name > label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    font-weight: bold;
+}
+
+#crewPanel .crew-member input {
+    width: 44px;
+    height: 34px;
+    padding: 0 4px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 16px; /* with less, iPhones zoom in */
+    font-weight: bold;
+    text-align: center;
+    appearance: textfield;
+}
+
+.crew-member input::-webkit-inner-spin-button {
+    display: none;
+}
+
+.crew-lists > .crew-buff .game-icon {
+    height: 20px;
+    margin: 0;
+}
+
+#crewPanel .crew-drop {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-color: transparent;
+    background: none;
+}
+
+.crew-drop > .material-icons {
+    font-size: 18px;
+}
+
+.crew-choose, .crew-searches {
+    padding: 6px 8px;
+}
+
+#crewPanel .crew-searches > button {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 34px;
+    padding: 0 10px 0 6px;
+}
+
+.crew-searches .material-icons {
+    font-size: 20px;
+}
+
+#crewPanel .crew-searches > [aria-pressed="true"] {
+    border-color: var(--row-gold);
+    color: var(--row-gold);
+}
+
+.crew-choose > div, .crew-condition {
+    scroll-margin: 62px 0 10px; /* not below the tabs */
+}
+
+:is(.crew-condition, .crew-searches) + .crew-choose, .crew-searches {
+    border-top: 1px solid var(--border-color);
+}
+
+#crewPanel .crew-plus {
+    min-height: 34px;
+    padding: 0 12px;
+}
+
+#crewPanel .crew-member + .crew-plus {
+    margin: 8px 0;
+}
+
+.crew-choose h4 {
+    margin: 8px 0 4px;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+#crewPanel .crew-choose h4 ~ button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 40px;
+    margin: 0 4px 4px 0;
+    padding: 0 6px;
+    font-size: 13px;
+}
+
+.crew-choose h4 ~ button .game-icon {
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    object-fit: contain;
+}
+
+.crew-choose h4 ~ button:disabled {
+    opacity: 0.35;
+}
+
+@media (max-width: 768px) {
+    .crew-condition:has(> .crew-drop) {
+        gap: 4px;
+        padding-right: 0;
+    }
+
+    #crewPanel .crew-condition > .crew-drop {
+        width: 28px;
+    }
+}
+
 #tabulator-table .crew-add {
     padding: 0;
 }
@@ -591,11 +739,15 @@
         min-height: 40px;
     }
 
-    /* The cross stays small, a finger also hits next to it. */
-    .crew-remove::after {
+    /* They stay small, a finger also hits next to them. Not on the picture, which opens the character. */
+    .crew-remove::after, .crew-switch::after {
         content: "";
         position: absolute;
-        inset: -6px;
+        inset: -6px -6px 0 0;
+    }
+
+    .crew-switch::after {
+        inset: 0 0 -6px -6px;
     }
 
     #crewPanel .crew-close {
@@ -613,6 +765,6 @@
     .crew-head > button::after {
         content: "";
         position: absolute;
-        inset: -6px;
+        inset: -6px 0 -6px -6px;
     }
 }
