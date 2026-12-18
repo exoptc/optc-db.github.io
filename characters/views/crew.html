@@ -66,11 +66,10 @@
             <span class="crew-tab-count missing" ng-if="$root.crew.left" title="Debuffs that nobody can remove">{{$root.crew.left}}</span></button>
         <button type="button" ng-if="!$root.crew.isRumble" ng-click="$root.crew.show('swap')" aria-pressed="{{$root.crew.tab === 'swap'}}" title="Replace a character"
             aria-label="Replace"><i class="material-icons">swap_horiz</i><span class="crew-tab-more">Replace</span></button>
-        <button type="button" class="crew-more phone-only" ng-if="!$root.crew.isRumble" ng-click="$root.crew.moreShown = !$root.crew.moreShown"
-            aria-expanded="{{!!$root.crew.moreShown}}" title="More" aria-label="More"><i class="material-icons">more_horiz</i></button>
+        <button type="button" class="crew-clear phone-only" ng-if="$root.crew.size" ng-click="$root.crew.clear()">Clear</button>
         <button type="button" class="crew-close" ng-click="$root.crew.toggle()" title="Close crew check" aria-label="Close crew check"><i class="material-icons">close</i></button>
     </div>
-    <div class="crew-head" ng-if="!$root.crew.isRumble" ng-class="{ 'crew-more-shown': $root.crew.moreShown }">
+    <div class="crew-head" ng-if="!$root.crew.isRumble">
         <span class="unit-tag crew-outline">Experimental</span>
         <span class="crew-note" ng-if="$root.crew.tab === 'buffs' && $root.crew.boosts.length">{{$root.crew.boosts.length}} different</span>
         <button type="button" ng-if="$root.crew.size" ng-click="$root.crew.clear()">Clear</button>

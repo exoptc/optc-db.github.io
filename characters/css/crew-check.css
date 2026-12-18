@@ -91,19 +91,21 @@
 }
 
 @media (max-width: 768px) {
-    /* All of the screen or nothing: the tabs on top, below them the slots and what they lead to. */
+    /* All of the screen or nothing: the slots and what they lead to, the tabs at the bottom. */
     #crewPanel {
         --crew-bg: color-mix(in srgb, var(--row-wood) 45%, var(--bg-secondary));
+        --crew-tabs: 46px;
         position: fixed;
         inset: 0;
         z-index: 99; /* above the page, below the details (100) */
         flex-direction: column;
         gap: 0;
         height: auto;
-        padding-top: 0;
+        padding-bottom: 0;
         border: none;
         overflow-y: auto;
         overscroll-behavior: contain;
+        scroll-padding-bottom: calc(2 * var(--crew-tabs)); /* what scrolls into view stays above the tabs */
     }
 
     #crewPanel > .crew-result {
@@ -115,28 +117,37 @@
         flex-shrink: 0;
     }
 
+    /* Next to the bar of the browser, within reach of the thumb. */
     #crewPanel .crew-tabs {
-        order: -1;
-        margin: 0 -8px 8px;
+        order: 2;
+        top: auto;
+        bottom: 0;
+        height: var(--crew-tabs);
+        margin: auto -8px 0;
         padding: 0 4px;
-        border-bottom: 2px solid var(--row-gold);
+        border-top: 2px solid var(--row-gold);
+    }
+
+    #crewPanel:has(> .crew-show-list) .crew-tabs {
+        margin-top: 0;
     }
 
     #crewPanel .crew-resize {
         display: none;
     }
 
-    /* Experimental and Clear wait behind "more", the tabs need the line. */
-    .crew-result > .crew-head:not(.crew-more-shown) {
+    /* Clear is in the tabs, Experimental needs no room on a phone. */
+    .crew-result > .crew-head, .crew-teams > .crew-outline, .crew-teams > button {
         display: none;
     }
 
     #crewPanel .crew-show-list {
         position: sticky;
-        bottom: 0;
+        bottom: var(--crew-tabs);
+        order: 1;
         flex: none;
         min-height: 44px;
-        margin: auto -8px -8px;
+        margin: auto -8px 0;
         border: none;
         border-top: 2px solid var(--row-gold);
         border-radius: 0;
@@ -437,7 +448,7 @@
     background: var(--crew-bg);
 }
 
-#crewPanel .crew-tabs > button:not(.crew-close, .crew-more) {
+#crewPanel .crew-tabs > button:not(.crew-close, .crew-clear) {
     flex: auto;
     min-height: 36px;
     padding: 4px 6px;
@@ -467,13 +478,13 @@
     line-height: 20px;
 }
 
-#crewPanel .crew-close, #crewPanel .crew-more {
+#crewPanel .crew-close, #crewPanel .crew-clear {
     flex: none;
     align-self: center;
     margin-left: 8px;
 }
 
-.crew-close > .material-icons, .crew-more > .material-icons {
+.crew-close > .material-icons {
     display: block;
     font-size: 18px;
 }
@@ -644,10 +655,16 @@
 
 /* The text needs the room, so the status is a badge at the icon of the ability. */
 @media (max-width: 768px) {
-    #crewPanel .crew-tabs > button:not(.crew-close, .crew-more) {
+    #crewPanel .crew-tabs > button:not(.crew-close, .crew-clear) {
+        border-top: 3px solid transparent;
+        border-bottom: none;
         flex: 1 1 40%;
         padding: 2px;
         font-size: 13px;
+    }
+
+    #crewPanel .crew-tabs > button[aria-pressed="true"] {
+        border-top-color: var(--row-gold);
     }
 
     .crew-tab-more {
