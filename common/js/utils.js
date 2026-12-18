@@ -696,6 +696,10 @@
 	 */
 	utils.getAbilityEffects = function (id, target) {
 		var effects = {};
+		function addEffect(icon, label) {
+			effects[icon] = effects[icon] || { icon: icon, names: [] };
+			effects[icon].names.push(label);
+		}
 		Object.keys(window.matchers[target]).forEach(function (group) {
 			// Conditions, not effects. Nearly every captain has one.
 			if (group === "Ability Requirements") return;
@@ -705,9 +709,17 @@
 			}).forEach(function (name, _, names) {
 				// "Status ATK Boost: Delay" says more than "Status ATK Boost"
 				if (names.some(function (other) { return other.startsWith(name + ": "); })) return;
-				var icon = utils.getFilterIcon(group, name);
-				effects[icon] = effects[icon] || { icon: icon, names: [] };
-				effects[icon].names.push(group + ": " + name);
+				if (name === "Poisoners") {
+					// Different stages or targets of the same special can inflict different poisons.
+					var matcher = window.matchers[target][group][name];
+					matcher.submatchers.forEach(function (option) {
+						if (!option.radioGroup || !window.CharUtils.checkMatcher(withOption(matcher, option.description), id)) return;
+						var icon = window.textIcons[option.description] || utils.getFilterIcon(group, name);
+						addEffect(icon, group + ": " + option.description);
+					});
+					return;
+				}
+				addEffect(utils.getFilterIcon(group, name), group + ": " + name);
 			});
 		});
 		return Object.values(effects);

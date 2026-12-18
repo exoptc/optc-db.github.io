@@ -82,6 +82,15 @@ describe('Icons of the ability columns', () => {
         ])
     })
 
+    it('shows each poison applied by a special, including different stages and targets', () => {
+        const poisons = id => DButils.getAbilityEffects(id, "special")
+            .filter(effect => effect.names.some(name => /^Apply Enemy Effects: .*?(Poison|Toxic)$/.test(name)))
+            .map(effect => effect.icon)
+        expect(poisons(1374)).toEqual(["effect-poison", "effect-toxic"])
+        expect(poisons(3460)).toEqual(["effect-poison", "effect-strong-poison"])
+        expect(poisons(4548)).toEqual(["effect-strong-poison"])
+    })
+
     it('leaves out a general effect next to its exact kind', () => {
         expect(names(1972, "special")).toContain("Boost Damage and Stats: Status ATK Boost: Defense Reduction")
         expect(names(1972, "special")).not.toContain("Boost Damage and Stats: Status ATK Boost")

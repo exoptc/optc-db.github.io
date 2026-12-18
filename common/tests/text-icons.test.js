@@ -65,6 +65,11 @@ describe('Icons in ability texts', () => {
             .toBe("reduces enemies' <effect-barrier><effect-atk-up> duration by 2 turns, increases boost effects of <ATK> buffs")
     })
 
+    it('distinguishes base ATK and chain effects from ordinary ATK changes', () => {
+        expect(shown("Base ATK Boost, ATK Boost, Minimum-Chain ATK Down and Maximum-Chain ATK Down"))
+            .toBe("<effect-base-atk><ATK><effect-chain-atk-down-min><effect-chain-atk-down-max>")
+    })
+
     it('only lists wording that is used, with an existing icon', () => {
         const details = readFileSync(resolve(__dirname, "../data/details.js"), "utf8")
         for (const [name, icon] of Object.entries(window.textIcons)) {

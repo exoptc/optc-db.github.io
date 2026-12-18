@@ -983,6 +983,7 @@ $scope.isSailorHybrid =
         // Finds "[PSY] Damage Reduction" and "Reduce No Healing duration" under the names of the filters.
         function getPotentialIcon(name) {
           var icons = Object.assign({}, window.filterIcons.any, window.textIcons, {
+            "No Healing": "NHR", "Sailor Despair": "SDP", "Healing Reduction": "effect-healing-reduction",
             "Ship Bind Resistance": "SHBD", "Super Tandem Boost": "STND", "Triple Special Activation": "DBS"
           });
           var key = name.replace(/^\[(\w+)\] (.+)/, "$2: $1").replace(/^Reduce | duration$/g, "");

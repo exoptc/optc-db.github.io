@@ -65,6 +65,12 @@ describe('Character frame', () => {
         expect(frame.kind.name).toBe("VS")
     })
 
+    it('keeps the potential medals separate from the debuffs they reduce', () => {
+        const medals = id => getFrame(id).potentials.map(p => p.icon)
+        expect(medals("4644")).toEqual(expect.arrayContaining(["NHR", "effect-nutrition"]))
+        expect(medals("4468")).toEqual(expect.arrayContaining(["effect-healing-reduction", "SDP"]))
+    })
+
     it('finds an icon for every Potential Ability except Damage Limit Break', () => {
         const missing = Object.keys(window.details).filter(id => window.units[id] && window.details[id].potential)
             .flatMap(id => getFrame(id).potentials).filter(potential => !potential.icon)

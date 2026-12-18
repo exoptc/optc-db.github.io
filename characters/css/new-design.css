@@ -1278,7 +1278,7 @@
         font-size: 12px;
     }
 
-    .submatcher:is(.option-STR, .option-DEX, .option-QCK, .option-PSY, .option-INT, .option-Fighter, .option-Shooter, .option-Slasher, .option-Striker, .option-Free-Spirit, .option-Cerebral, .option-Powerhouse, .option-Driven, .option-RCV, .option-TND, .option-SEMLA, .option-BOMB, .option-SUPERBOMB, .option-RAINBOW, .option-WANO, .option-G, .option-EMPTY, .option-BLOCK, .option-SUPERBLOCK, .option-ATK, .option-Base-ATK, .option-Status-ATK, .option-Orb, .option-Color-Affinity, .option-Chain-Lock, .option-Chain-Addition, .option-Chain-Multiplication, .option-Chain-Tap-Timing, .option-Crew-Damage-Reduction-to-ATK, .option-STND-Expansion, .option-Percent-Damage-Reduction, .option-Threshold-Damage-Reduction, .option-Damage-Nullification, .option-Resilience, .option-Increased-Defense, .option-Barrier, .option-Enrage, .option-Increase-Damage-Taken, .option-Defense-Reduction, .option-Delay, .option-Poison, .option-Toxic, .option-Paralysis, .option-Burn, .option-Negative, .option-Bind, .option-Special-Bind, .option-Despair, .option-EOT-Damage, .option-End-of-Turn-Damage, .option-EOT-Healing, .option-End-of-Turn-Heal, .option-End-of-Turn-Healing) > .submatcher-option::before {
+    .submatcher:is(.option-STR, .option-DEX, .option-QCK, .option-PSY, .option-INT, .option-Fighter, .option-Shooter, .option-Slasher, .option-Striker, .option-Free-Spirit, .option-Cerebral, .option-Powerhouse, .option-Driven, .option-RCV, .option-TND, .option-SEMLA, .option-BOMB, .option-SUPERBOMB, .option-RAINBOW, .option-WANO, .option-G, .option-EMPTY, .option-BLOCK, .option-SUPERBLOCK, .option-ATK, .option-Base-ATK, .option-Status-ATK, .option-Orb, .option-Color-Affinity, .option-Chain-Lock, .option-Chain-Addition, .option-Chain-Multiplication, .option-Chain-Tap-Timing, .option-Crew-Damage-Reduction-to-ATK, .option-STND-Expansion, .option-Percent-Damage-Reduction, .option-Threshold-Damage-Reduction, .option-Damage-Nullification, .option-Resilience, .option-Increased-Defense, .option-Barrier, .option-Enrage, .option-Increase-Damage-Taken, .option-Defense-Reduction, .option-Delay, .option-Poison, .option-Strong-Poison, .option-Toxic, .option-Paralysis, .option-Burn, .option-Negative, .option-Bind, .option-Special-Bind, .option-Despair, .option-EOT-Damage, .option-End-of-Turn-Damage, .option-EOT-Healing, .option-End-of-Turn-Heal, .option-End-of-Turn-Healing) > .submatcher-option::before {
         content: "";
         flex: none;
         width: 22px;
@@ -1321,7 +1321,7 @@
 
     /* Effects keep their name, as some of them share an icon. */
     .option-ATK { --icon: url("../../api/images/common/icons/ATK.png"); }
-    .option-Base-ATK { --icon: url("../../api/images/common/icons/ATK.png"); }
+    .option-Base-ATK { --icon: url("../../api/images/common/icons/effect-base-atk.png"); }
     .option-Status-ATK { --icon: url("../../api/images/common/icons/STS.png"); }
     .option-Orb { --icon: url("../../api/images/common/icons/ORB.png"); }
     .option-Color-Affinity { --icon: url("../../api/images/common/icons/AFF.png"); }
@@ -1342,6 +1342,7 @@
     .option-Defense-Reduction { --icon: url("../../api/images/common/icons/effect-def-down.png"); }
     .option-Delay { --icon: url("../../api/images/common/icons/effect-delay.png"); }
     .option-Poison { --icon: url("../../api/images/common/icons/effect-poison.png"); }
+    .option-Strong-Poison { --icon: url("../../api/images/common/icons/effect-strong-poison.png"); }
     .option-Toxic { --icon: url("../../api/images/common/icons/effect-toxic.png"); }
     .option-Paralysis { --icon: url("../../api/images/common/icons/effect-paralysis.png"); }
     .option-Burn { --icon: url("../../api/images/common/icons/effect-burn.png"); }

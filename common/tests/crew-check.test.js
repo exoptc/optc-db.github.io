@@ -222,8 +222,7 @@ describe("Crew check", () => {
         expect(find([4557, 4663, 4440], "Orb Effect: Boost").unused).toBe(1)
         // "allowing override"
         expect(find([4303, 4563], "ATK Boost").members.map(member => member.override)).toEqual([true, false])
-        // Shares its icon with the ATK boosts.
-        expect(find([4691], "Base ATK Boost").label).toBe("Base ATK Boost")
+        expect(find([4691], "Base ATK Boost")).toMatchObject({ icon: "effect-base-atk", label: "" })
         expect(CrewCheck.getBoosts([null, null])).toEqual([])
     })
 
