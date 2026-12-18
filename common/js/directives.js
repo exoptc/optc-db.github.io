@@ -88,6 +88,13 @@ var shortenSupportStats = function(text, share, stats, unit) {
     return '<span title="' + text + '">+' + share + ' of this character\'s base ' + names.join(', ') + values + '</span>';
 };
 
+// One line per sentence, also before "<b>[AUTO+]</b>". An initial like the D in "Monkey D. Luffy" ends none.
+filters.sentences = function() {
+    return function(input) {
+        return String(input || '').replace(/([^\s.]{2,}[.!?])\s+(?=[A-Z\[(<])/g, '$1\n').split('\n');
+    };
+};
+
 filters.decorate = function() {
     // `unit`: whose text it is, for numbers that depend on it
     return function(input, unit) {

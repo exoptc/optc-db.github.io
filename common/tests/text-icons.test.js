@@ -32,6 +32,13 @@ describe('Icons in ability texts', () => {
             expect(plain(filters.decorate(text))).toBe(text.replace(/[[\]]/g, ""))
     })
 
+    it('puts each sentence on a line of its own', () => {
+        expect(filters.sentences("Adds 7% of this character's base ATK. Once per adventure, Monkey D. Luffy (Lv. 99) acts. <b>[AUTO+]</b> When an enemy has a Barrier, activates it. When you reach the final stage, activates it."))
+            .toEqual(["Adds 7% of this character's base ATK.", "Once per adventure, Monkey D. Luffy (Lv. 99) acts.", "<b>[AUTO+]</b> When an enemy has a Barrier, activates it.",
+                "When you reach the final stage, activates it."])
+        expect(filters.sentences(undefined)).toEqual([""])
+    })
+
     it('shortens the base stats that a support adds', () => {
         expect(shown("Adds 5% of this character's base ATK, HP and RCV to the supported character's base ATK, HP and RCV. When the supported character hits a PERFECT, recovers 1,000 HP."))
             .toBe("+5% of this character's base ATK, HP, RCV. When the supported character hits a PERFECT, recovers 1,000 HP.")

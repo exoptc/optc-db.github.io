@@ -1732,6 +1732,21 @@ tr.preview td:nth-child(2) > a:after {
     margin: 6px 0 2px;
 }
 
+/* Lv. 5: one sentence per line, all of them next to the level. */
+.ability-level {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 6px;
+}
+
+.ability-level + .ability-level {
+    margin-top: 6px;
+}
+
+[aria-expanded="true"] > .levels-icon {
+    transform: rotate(180deg);
+}
+
 .query-button .material-icons {
     font-size: 16px;
     vertical-align: -3px;

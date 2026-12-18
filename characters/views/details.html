@@ -808,9 +808,13 @@
                                     <div ng-repeat="stage in details.support track by $index">
                                         <strong>Supported Characters:</strong> <span
                                             ng-bind-html="stage.Characters | decorate"></span>
-                                        <div ng-repeat="item in stage.description track by $index"><strong>Lv.
-                                                {{::$index + 1}}:</strong>
-                                            <span ng-bind-html="item | decorate:unit"></span><br>
+                                        <!-- The highest level, the ones before it on request. -->
+                                        <button type="button" class="btn btn-default btn-sm query-button" ng-show="stage.description.length > 1"
+                                            ng-click="allLevels = !allLevels" aria-expanded="{{!!allLevels}}"><i class="material-icons levels-icon">expand_more</i>
+                                            Lv. 1 to {{stage.description.length - 1}}</button>
+                                        <div class="ability-level" ng-repeat="item in stage.description track by $index" ng-if="$last || allLevels">
+                                            <strong>Lv. {{::$index + 1}}:</strong>
+                                            <div><div ng-repeat="sentence in item | sentences track by $index" ng-bind-html="sentence | decorate:unit"></div></div>
                                         </div>
                                         <add-support-query criteria="stage.Characters"
                                             excluded-families="families"></add-support-query>
