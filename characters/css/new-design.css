@@ -15,6 +15,12 @@
     }
 }
 
+@media (max-width: 768px) {
+    .desktop-only {
+        display: none !important;
+    }
+}
+
 /* Phones: the list on top, the toolbar at the bottom within reach of the thumb. */
 @media (max-width: 768px) {
     #mainContainer {
@@ -120,7 +126,7 @@
         font-size: 14px;
     }
 
-    #filterToggle > .filter-section-badge, #crewToggle > .filter-section-badge {
+    #filterToggle > .filter-section-badge, #crewToggle > .filter-section-badge, .crew-toggle > .filter-section-badge {
         margin-left: 0;
     }
 
@@ -499,7 +505,7 @@
     opacity: 0.6;
 }
 
-#queryContainer > #crewToggle {
+#queryContainer > #crewToggle, #crewPanel .crew-toggle {
     position: relative;
     border: 2px solid #e7aa3e;
     background: linear-gradient(#ffe49b, #f8b640);
@@ -507,13 +513,13 @@
     box-shadow: inset 0 1px #fff3cc, 0 2px 0 #97511b;
 }
 
-#queryContainer > #crewToggle.active {
+#queryContainer > #crewToggle.active, #crewPanel .crew-toggle {
     background: #402d22;
     color: #ffda7e;
     box-shadow: inset 0 2px 4px #211209;
 }
 
-#crewToggle > .crew-icon {
+#crewToggle > .crew-icon, .crew-toggle > .crew-icon {
     width: 28px;
     height: 28px;
     border-radius: 50%;
@@ -521,7 +527,7 @@
     box-shadow: 0 0 0 1px #935916;
 }
 
-#queryContainer > #crewToggle > .filter-section-badge {
+#queryContainer > #crewToggle > .filter-section-badge, #crewPanel .crew-toggle > .filter-section-badge {
     position: absolute;
     top: -6px;
     right: -5px;
