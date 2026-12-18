@@ -146,3 +146,46 @@
         border-radius: 16px;
     }
 }
+
+/* The search with a screenshot: a chip like the active filters, its picture opens large. */
+.screenshot-tag {
+    gap: 6px;
+    font-size: 13px;
+}
+
+.screenshot-tag > button {
+    color: inherit;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+}
+
+.screenshot-tag img {
+    display: block;
+    width: 44px;
+    height: 32px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+#screenshotDialog {
+    max-width: 96vw;
+    max-height: 94vh;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-out;
+    outline: none;
+}
+
+#screenshotDialog::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+}
+
+#screenshotDialog > img {
+    display: block;
+    max-width: 100%;
+    max-height: 94vh;
+    margin: 0 auto 8px;
+}
