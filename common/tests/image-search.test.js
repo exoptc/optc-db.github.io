@@ -104,4 +104,12 @@ describe('Screenshot search', () => {
         expect(new Set(names).size).toBe(names.length)
         expect(names.every(name => /^(glo|jap)\/\d+(-[12]|-[A-Z]{3})?$/.test(name))).toBe(true)
     })
+
+    it('asks to reload the page when its index is of another version', () => {
+        const packed = ImageSearch.pack([{ name: names[0], numbers: ImageSearch.describePortrait(portraits[0]) }])
+        const older = new Int8Array(packed.length + 1)
+        older.set(packed)
+
+        expect(() => ImageSearch.unpack(older.buffer)).toThrow(ImageSearch.OUTDATED)
+    })
 })

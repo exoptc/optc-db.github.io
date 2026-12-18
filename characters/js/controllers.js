@@ -113,7 +113,7 @@
 
       async function findInScreenshots(files) {
         var search = $scope.screenshots = { query: $scope.query, previews: [], text: 'Looking for characters…' };
-        var ids = new Set(), count = 0, lost = 0;
+        var ids = new Set(), count = 0, lost = 0, isOutdated = false;
         for (var file of files) {
           // The player searches for something else meanwhile.
           if ($scope.screenshots !== search || $scope.query !== search.query) break;
@@ -125,6 +125,7 @@
           } catch (error) {
             console.error(error);
             lost++;
+            isOutdated = isOutdated || error.message === ImageSearch.OUTDATED;
           }
         }
         $scope.$applyAsync(function () {
@@ -135,8 +136,9 @@
           }
           if (ids.size) $scope.query = search.query = 'units:' + Array.from(ids).join('|');
           search.isOwnQuery = ids.size > 0;
-          search.text = lost && !search.previews.length ? 'Could not read the screenshot'
-            : (!count ? 'No characters recognized. Their portraits have to be fully visible.'
+          search.text = isOutdated ? ImageSearch.OUTDATED
+            : lost && !search.previews.length ? 'Could not read the screenshot'
+            : (!count ? 'No characters recognized. Use an unedited screenshot of the game with whole portraits.'
               : count + (count === 1 ? ' portrait' : ' portraits') + ' recognized')
             + (lost ? ', ' + lost + (lost === 1 ? ' file' : ' files') + ' could not be read' : '');
         });
