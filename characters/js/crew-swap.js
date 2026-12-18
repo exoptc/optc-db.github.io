@@ -206,7 +206,7 @@ CrewSwap.getFilter = function(need, source) {
     // `DebuffCheck` only counts what helps everybody.
     var crewOption = submatchers.findIndex(function(submatcher) { return submatcher.description === 'Whole crew'; });
     if (effect.isDebuff && crewOption >= 0) params[crewOption] = true;
-    return { target: source, group: effect.group, matcher: effect.name, params: params };
+    return { target: source, group: effect.group, matcher: effect.name, params: params, hasNumber: number >= 0 };
 };
 
 // What a support can have that the crew does not lose: whom it supports (the search for supports does that), and its drawbacks.

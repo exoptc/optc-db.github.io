@@ -1047,6 +1047,12 @@
 
 #crewPanel .crew-who > [aria-pressed="true"] {
     border-color: var(--row-gold);
+    box-shadow: 0 0 0 1px var(--row-gold), 0 0 10px var(--row-gold);
+}
+
+/* While one is chosen, the others step back. */
+#crewPanel .crew-choosing > :not([aria-pressed="true"]) {
+    opacity: 0.45;
 }
 
 .crew-who + .crew-member {
@@ -1094,6 +1100,39 @@
 #crewPanel .crew-needs > [aria-pressed="true"] {
     background: var(--row-wood);
     color: var(--row-gold);
+}
+
+/* The least the search asks for, attached to its chip. */
+#crewPanel .crew-needs > [aria-pressed="true"]:has(+ .crew-need-value) {
+    border-radius: 4px 0 0 4px;
+}
+
+.crew-need-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 34px;
+    margin: 0 0 0 -6px;
+    padding: 0 8px 0 6px;
+    border: 1px solid var(--status, var(--text-secondary));
+    border-left: none;
+    border-radius: 0 4px 4px 0;
+    background: var(--row-wood);
+    color: var(--row-gold);
+    font-size: 13px;
+    font-weight: normal;
+}
+
+/* 16px, or phones zoom in on it. */
+.crew-need-value > input {
+    width: 3.5em;
+    padding: 0 2px;
+    border: none;
+    border-bottom: 1px solid var(--row-gold);
+    background: none;
+    color: inherit;
+    font-size: 16px;
+    text-align: right;
 }
 
 .crew-goal {
@@ -1145,6 +1184,33 @@
 }
 
 .crew-add button:hover .game-icon {
+    transform: scale(1.15);
+}
+
+/* In Replace, + swaps instead of adding: the same button with the arrows of the Replace tab. */
+.crew-add .crew-add-swap, .crew-replacing .crew-add-new {
+    display: none;
+}
+
+.crew-replacing .crew-add .crew-add-swap {
+    display: grid;
+}
+
+.crew-add-swap .material-icons {
+    display: grid;
+    place-items: center;
+    width: 27px;
+    height: 27px;
+    border: 2px solid #fff3d6;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px #b07a10, 0 1px 2px rgb(0 0 0 / 60%);
+    background: radial-gradient(circle at 50% 25%, #ffa040, #e8561c 55%, #b8321a);
+    color: #fff;
+    font-size: 22px;
+    transition: transform 0.1s;
+}
+
+.crew-add-swap:hover .material-icons {
     transform: scale(1.15);
 }
 

@@ -685,6 +685,9 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
     if (crew.goal) crew.goal.slots = crew.goal.slots.map(CrewCheck.choosePve);
     crew.swapping = null; // index of the slot that gets a replacement
     crew.swapsSupport = false; // only its support gets one
+    crew.allSupports = false; // also supports of other characters
+    crew.pairing = null; // a support of other characters, which waits for one of them in the slot
+    var typed = { }; // the least a player wants of an effect, by its key
     var setGoal = function(goal) {
         crew.goal = goal;
         $storage.set('crewGoal', goal);
@@ -779,6 +782,7 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
         crew.breaks = crew.swapped && CrewSwap.breaksConditions(goal, crew);
         crew.needs = crew.swapsSupport ? getSupportNeeds(goal, slot) : CrewSwap.getNeeds(goal, crew, slot).map(function(need) {
             var effect = need.effect, isWeaker = crew.swapped && need.now < need.full;
+            if (effect.key in typed) need.searched = typed[effect.key];
             var format = function(value) {
                 return (effect.isDebuff ? '-' : '') + (value === Infinity ? 'all' : value.toLocaleString('en') + need.unit.replace(' turns', ''));
             };
@@ -1035,8 +1039,13 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
         setQuery('supports:' + getUnitId(crew.slots[slot]) + (filter ? ' ' + filter : ''));
     };
     crew.put = function(id, slot) {
+        var support = slot === crew.swapping ? crew.pairing : null;
         crew.slots[slot] = mode.choose(id);
+        if (support) crew.pairing = null;
         pick(null);
+        // Replace: the support that waited for a character it can support.
+        if (support && CrewCheck.canSupport(support, crew.slots[slot])) crew.supports[slot] = support;
+        else if (support) crew.problem = crew.getName(support) + ' cannot support this character.';
         update();
     };
     crew.switchCharacter = function(slot) {
@@ -1051,6 +1060,8 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
         }
         update();
     };
+    // In Replace, + in the list swaps the character or the support of the slot instead of adding one.
+    crew.isReplacing = function() { return crew.tab === 'swap' && crew.swapping !== null && (crew.picking === null || crew.swapsSupport); };
     // Into the selected slot, otherwise into the next empty one.
     crew.add = function(id) {
         if (crew.picksSupport && !CharUtils.detailsLoaded) {
@@ -1068,6 +1079,8 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
             crew.supports[slot] = id;
             pick(null);
             update();
+        } else if (crew.swapsSupport && slot === crew.swapping) {
+            pairWith(id);
         } else {
             crew.problem = crew.getName(id) + ' cannot support this character.';
         }
@@ -1114,6 +1127,15 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
     // Replace: each chip is a filter of the sidebar. While picking a support, it is the one for supports.
     var getNeedFilter = function(need) { return need.filter || CrewSwap.getFilter(need, crew.picksSupport ? 'support' : ''); };
     crew.canSearch = function(need) { return !!getNeedFilter(need); };
+    crew.canType = function(need) { return !need.filter && crew.isSearched(need) && getNeedFilter(need).hasNumber; };
+    // Less than the crew had is often enough. Without a number, any amount counts.
+    crew.setSearched = function(need) {
+        typed[need.effect.key] = need.searched > 0 ? need.searched : 0;
+        var filter = getNeedFilter(need);
+        // Only a filter that is off forgets its old number.
+        getState(filter).enabled = false;
+        FilterSearch.apply($rootScope.filters, filter);
+    };
     crew.isSearched = function(need) {
         var filter = getNeedFilter(need);
         return !!filter && !!getState(filter).enabled;
@@ -1122,7 +1144,7 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
         var filter = getNeedFilter(need);
         if (!filter) return;
         // After a pick, the list shows all characters again.
-        if (crew.swapsSupport && !crew.picksSupport) crew.selectSupport(crew.swapping);
+        if (crew.swapsSupport && !crew.picksSupport) crew.showAllSupports(crew.allSupports);
         if (getState(filter).enabled) getState(filter).enabled = false;
         else {
             FilterSearch.apply($rootScope.filters, filter);
@@ -1138,6 +1160,23 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
         // What is still on is from the player.
         needs.filter(function(need) { return !crew.isSearched(need); }).forEach(crew.toggleNeed);
     };
+    // Replace: instead of a support, also those of other characters.
+    crew.showAllSupports = function(isAll) {
+        crew.allSupports = isAll;
+        if (!crew.picksSupport) crew.selectSupport(crew.swapping);
+        setQuery(isAll ? '' : 'supports:' + getUnitId(crew.slots[crew.swapping]));
+    };
+    // Such a support needs one of the characters it supports in the slot. Replace looks for them, the pick brings the support along.
+    var pairWith = function(support) {
+        var query = Utils.generateSupportedCharactersQuery(window.details[support].support[0].Characters, window.families[support]);
+        pick(null);
+        clearSearched();
+        crew.swapsSupport = false;
+        crew.allSupports = false;
+        crew.pairing = support;
+        setQuery(query || '');
+        updateSwap();
+    };
     crew.show = function(tab) {
         crew.tab = tab;
         updateSwap();
@@ -1151,6 +1190,9 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
         var isOpen = crew.swapping === slot && crew.swapsSupport === !!isSupport;
         crew.swapping = isOpen ? null : slot;
         crew.swapsSupport = !isOpen && !!isSupport;
+        crew.allSupports = false;
+        typed = { };
+        crew.pairing = null;
         // Instead of a support, only another support of the same character.
         if (crew.swapsSupport) crew.selectSupport(slot);
         updateSwap();

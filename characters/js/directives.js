@@ -359,7 +359,10 @@
 						headerSort: false,
 						vertAlign: 'middle',
 						cssClass: 'crew-add',
-						formatter: function() { return '<button type="button" title="Add to crew" aria-label="Add to crew">' + Utils.getIcon('crew-add') + '</button>'; }
+						formatter: function() {
+							return '<button type="button" class="crew-add-new" title="Add to crew" aria-label="Add to crew">' + Utils.getIcon('crew-add') + '</button>' +
+								'<button type="button" class="crew-add-swap" title="Replace" aria-label="Replace"><i class="material-icons">swap_horiz</i></button>';
+						}
 					});
 					return columns;
 				};

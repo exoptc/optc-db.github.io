@@ -135,7 +135,7 @@
     </head>
 
     <!-- The note disappears with the first rows of the table. The scripts wait for the end of the page, so that it is visible. -->
-    <body class="is-starting">
+    <body class="is-starting" ng-class="{ 'crew-replacing': $root.crew.isReplacing() }">
 
         <div class="data-status" role="status">Loading ...</div>
 
