@@ -106,7 +106,9 @@
 				};
 
 				var getStyleIcon = function(style) {
-					return '<span title="' + style + '">' + Utils.getIcon('style-' + style) + '<span class="icon-name">' + style + '</span></span>';
+					// BAL is what the data says for those without a style of their own, the game calls them "other".
+					var name = style === 'BAL' ? 'Other' : style;
+					return '<span title="' + name + '">' + Utils.getIcon('style-' + style) + '<span class="icon-name">' + name + '</span></span>';
 				};
 
 				// Phones show a card per unit instead of columns, with the chosen additional columns at its end.
