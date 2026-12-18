@@ -65,7 +65,13 @@ describe("FilterSearch.search", () => {
         expect(search("qwrtz")).toEqual([])
     })
 
-    it.each(["type:str", "cost>20", "type:str boost", "1234", "", "constructor", "x".repeat(40)])("suggests nothing for %p", query => {
+    it("leaves operators to the table search and keeps them in the box", () => {
+        expect(search("supports:4571 threshold")).toEqual(search("threshold"))
+        expect(search("threshold")).not.toEqual([])
+        expect(FilterSearch.keepOperators("supports:4571 threshold cost>20")).toBe("supports:4571 cost>20")
+    })
+
+    it.each(["type:str", "cost>20", "type:str 1234", "1234", "", "constructor", "x".repeat(40)])("suggests nothing for %p", query => {
         expect(search(query)).toEqual([])
     })
 

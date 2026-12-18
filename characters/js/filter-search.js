@@ -114,6 +114,8 @@ var matchWord = function(index, word) {
     return scores;
 };
 
+var isOperator = function(word) { return /[<>=]|\S:\S/.test(word); };
+
 /**
  * @param {Object} index Result of `FilterSearch.buildIndex`
  * @param {string} query Text in the search box
@@ -121,8 +123,9 @@ var matchWord = function(index, word) {
  * its entry for each ability that has it, e.g. Captain and Special.
  */
 FilterSearch.search = function(index, query, limit = MAX_SUGGESTIONS) {
-    // Operators ("type:str", "cost>20") and IDs only belong to the table search.
-    if (/[<>=]|\S:\S/.test(query) || /^\s*\d+\s*$/.test(query)) return [ ];
+    // Operators ("type:str", "cost>20") and IDs only belong to the table search, the other words can be filters.
+    query = query.split(/\s+/).filter(function(word) { return !isOperator(word); }).join(' ');
+    if (/^\s*\d+\s*$/.test(query)) return [ ];
 
     var words = getWords(query).flatMap(function(word) {
         return ALIASES.hasOwnProperty(word) ? getWords(ALIASES[word]) : word;
@@ -212,6 +215,9 @@ FilterSearch.apply = function(filters, entry) {
     });
     state.submatchers[entry.option].param = true;
 };
+
+/** @returns {string} The operators of a query, e.g. "supports:4571", which stay when a filter replaces the other words */
+FilterSearch.keepOperators = function(query) { return (query || '').split(/\s+/).filter(isOperator).join(' '); };
 
 window.FilterSearch = FilterSearch;
 

@@ -177,9 +177,10 @@
         takeScreenshots(e, e.dataTransfer.files);
       });
 
-      // Both the picker and Crew Check replace the text, even before the URL catches up.
-      $rootScope.applySuggestion = function (suggestion) {
-        $scope.clearQuery();
+      // Both the picker and Crew Check replace the text, even before the URL catches up. The picker keeps its operators.
+      $scope.keepOperators = FilterSearch.keepOperators;
+      $rootScope.applySuggestion = function (suggestion, query) {
+        $scope.query = query || "";
         FilterSearch.apply($rootScope.filters, suggestion.chosen || suggestion[0]);
       };
 
