@@ -7,8 +7,9 @@ var ImageSearch = { };
 
 // The middle of a portrait. The game puts type, level and other signs over the rest, as shares of its width.
 var LEFT = 0.13, TOP = 0.28, WIDTH = 0.72, HEIGHT = 0.49;
+// The crew editor stacks two or three signs along the left side.
 var isCovered = function(x, y) {
-    return (x < 0.38 && y < 0.4) || (x > 0.71 && y < 0.48) || (x < 0.36 && y > 0.7);
+    return x < 0.26 || (x < 0.38 && y < 0.4) || (x > 0.71 && y < 0.48) || (x < 0.36 && y > 0.7);
 };
 
 // Measured with screenshots of the box, the helpers, a crew and character pages. Real portraits reach 0.93 in detail, or 0.84 with a
@@ -326,11 +327,14 @@ ImageSearch.pack = function(portraits) {
     return bytes;
 };
 
+// After an update the page, its worker and the index can be of different versions until the page is reloaded.
+ImageSearch.OUTDATED = 'The page was updated, please reload it';
+
 ImageSearch.unpack = function(buffer) {
     var start = 4 + new DataView(buffer).getUint32(0);
     var names = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, start - 4)));
     var numbers = Float32Array.from(new Int8Array(buffer, start));
-    if (numbers.length !== names.length * LENGTH) throw new Error('portraits.bin does not fit to image-search.js');
+    if (numbers.length !== names.length * LENGTH) throw new Error(ImageSearch.OUTDATED);
     for (var i = 0; i < names.length; i++) normalize(numbers, i * LENGTH, LENGTH);
     return { names: names, numbers: numbers };
 };
@@ -429,7 +433,7 @@ var loadIndex = function() {
 var runWorker = function(image, index) {
     return new Promise(function(resolve, reject) {
         var worker = new Worker('js/image-search.js');
-        worker.onmessage = function(e) { worker.terminate(); resolve(e.data); };
+        worker.onmessage = function(e) { worker.terminate(); e.data.isOutdated ? reject(new Error(ImageSearch.OUTDATED)) : resolve(e.data); };
         worker.onerror = function(e) { worker.terminate(); reject(new Error(e.message)); };
         worker.postMessage({ image: image, index: index });
     });
@@ -527,7 +531,10 @@ ImageSearch.find = async function(file) {
 root.ImageSearch = ImageSearch;
 
 if (typeof WorkerGlobalScope !== 'undefined') {
-    root.onmessage = function(e) { root.postMessage(ImageSearch.findPortraits(e.data.image, e.data.index)); };
+    root.onmessage = function(e) {
+        var index = e.data.index;
+        root.postMessage(index.numbers.length !== index.names.length * LENGTH ? { isOutdated: true } : ImageSearch.findPortraits(e.data.image, index));
+    };
 }
 
 })(typeof window === 'undefined' ? self : window);
