@@ -103,6 +103,7 @@
         height: auto;
         padding-bottom: 0;
         border: none;
+        overflow-x: hidden; /* only up and down, also when something sticks out by a pixel */
         overflow-y: auto;
         overscroll-behavior: contain;
         scroll-padding-bottom: calc(2 * var(--crew-tabs)); /* what scrolls into view stays above the tabs */
@@ -231,9 +232,10 @@
 
     /* The six in a row above the results, so the results get the whole width. */
     #crewPanel > .crew-slots:not(.rumble-slots) {
-        --slot: min(52px, (100vw - 46px) / 6);
+        --slot: min(52px, (100vw - 52px) / 6);
         grid-template: auto / repeat(6, var(--slot));
         justify-content: space-between;
+        margin-right: 0; /* the remove button of the last one stays on the screen */
         overflow: visible;
     }
 }
