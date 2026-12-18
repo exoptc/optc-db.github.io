@@ -96,7 +96,7 @@
         --crew-bg: color-mix(in srgb, var(--row-wood) 45%, var(--bg-secondary));
         position: fixed;
         inset: 0;
-        z-index: 1020; /* below the details and the tips */
+        z-index: 99; /* above the page, below the details (100) */
         flex-direction: column;
         gap: 0;
         height: auto;
