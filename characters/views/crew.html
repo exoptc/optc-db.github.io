@@ -64,7 +64,8 @@
         <button type="button" ng-if="$root.crew.size" ng-click="$root.crew.clear()">Clear</button>
     </div>
 
-    <p class="crew-hint" role="status" ng-if="$root.crew.picking !== null">
+    <!-- Replace says itself whose support it is about. -->
+    <p class="crew-hint" role="status" ng-if="$root.crew.picking !== null && !$root.crew.swapsSupport">
         <strong>{{$root.crew.names[$root.crew.picking]}}</strong>: add a {{$root.crew.picksSupport ? 'support' : 'character'}} with + in the list.
         <a ng-if="$root.crew.picksSupport && $root.crew.supports[$root.crew.picking]"
             ui-sref="main.search.view({ id: $root.crew.supports[$root.crew.picking] })">{{$root.crew.getName($root.crew.supports[$root.crew.picking])}}</a>
@@ -226,13 +227,22 @@ In the middle: who is ahead, and by how many levels."><i class="material-icons" 
         <div class="crew-list crew-who">
             <button type="button" ng-repeat="slot in $root.crew.rows[0]" ng-if="$root.crew.getShown(slot)" ng-click="$root.crew.swap(slot)"
                 ng-class="{ 'crew-gone': !$root.crew.slots[slot] }"
-                aria-pressed="{{$root.crew.swapping === slot}}" title="{{$root.crew.getName($root.crew.getShown(slot))}}"><img unit-thumbnail="{{$root.crew.getShown(slot)}}"
+                aria-pressed="{{$root.crew.swapping === slot && !$root.crew.swapsSupport}}" title="{{$root.crew.getName($root.crew.getShown(slot))}}"><img unit-thumbnail="{{$root.crew.getShown(slot)}}"
                 alt="{{$root.crew.getName($root.crew.getShown(slot))}}" /><i class="material-icons" ng-if="$root.crew.getShown(slot) !== $root.crew.getReplaced(slot)" title="Replaced">swap_horiz</i></button>
+        </div>
+        <div class="crew-list crew-who crew-who-supports" role="group" aria-label="Supports">
+            <!-- Each below the one it supports. -->
+            <button type="button" ng-repeat="slot in $root.crew.rows[0]" ng-if="$root.crew.getShown(slot)" ng-click="$root.crew.swap(slot, true)"
+                ng-class="{ 'crew-gone': !$root.crew.supports[slot], 'crew-none': !$root.crew.getShown(slot, true) }" aria-pressed="{{$root.crew.swapping === slot && $root.crew.swapsSupport}}"
+                title="{{$root.crew.getName($root.crew.getShown(slot, true))}}, supports {{$root.crew.getName($root.crew.getShown(slot))}}"><img ng-if="$root.crew.getShown(slot, true)"
+                unit-thumbnail="{{$root.crew.getShown(slot, true)}}" alt="{{$root.crew.getName($root.crew.getShown(slot, true))}}" /><i class="material-icons"
+                ng-if="$root.crew.getShown(slot, true) !== $root.crew.getReplaced(slot, true)" title="Replaced">swap_horiz</i></button>
         </div>
 
         <div class="crew-member" ng-if="$root.crew.swapping !== null">
-            <h3 class="crew-name"><span>{{$root.crew.swapped && $root.crew.slots[$root.crew.swapping] ? $root.crew.getShortName($root.crew.slots[$root.crew.swapping]) + ' instead' : 'Instead'}}
-                of {{$root.crew.getShortName($root.crew.getReplaced($root.crew.swapping))}}</span></h3>
+            <h3 class="crew-name"><span>{{$root.crew.swapped && $root.crew.getShown($root.crew.swapping, $root.crew.swapsSupport) !== $root.crew.getReplaced($root.crew.swapping, $root.crew.swapsSupport)
+                ? $root.crew.getShortName($root.crew.getShown($root.crew.swapping, $root.crew.swapsSupport)) + ' instead' : 'Instead'}}
+                of {{$root.crew.swapsSupport ? 'the support ' : ''}}{{$root.crew.getShortName($root.crew.getReplaced($root.crew.swapping, $root.crew.swapsSupport))}}</span></h3>
             <p class="crew-needs-hint">{{$root.crew.swapped ? 'Green: same, yellow: weaker, red: missing.' : 'The crew loses this. Tap what you need.'}}</p>
             <div class="crew-list crew-needs">
                 <button type="button" class="crew-buff {{need.status}}" ng-class="{ 'crew-spare': need.isSpare }" ng-repeat="need in $root.crew.needs track by need.effect.key"
@@ -243,7 +253,7 @@ In the middle: who is ahead, and by how many levels."><i class="material-icons" 
                 <button type="button" class="crew-buff missing" ng-if="$root.crew.breaks" ng-click="$root.crew.show('check')"
                     data-tip="Others in the crew lose a condition.">Conditions</button>
             </div>
-            <div class="crew-list crew-searches" ng-if="$root.crew.slots[$root.crew.swapping] && $root.crew.swapping !== 1" role="group" aria-label="Search for">
+            <div class="crew-list crew-searches" ng-if="$root.crew.slots[$root.crew.swapping] && $root.crew.swapping !== 1 && !$root.crew.swapsSupport" role="group" aria-label="Search for">
                 <button type="button" ng-click="$root.crew.searchSupports(false)" aria-pressed="{{!$root.crew.picksSupport}}">Characters</button>
                 <button type="button" ng-click="$root.crew.searchSupports(true)" aria-pressed="{{$root.crew.picksSupport}}">Supports</button>
             </div>

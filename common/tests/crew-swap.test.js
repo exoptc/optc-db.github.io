@@ -158,3 +158,27 @@ describe("Replace a character", () => {
         expect(CrewSwap.breaksConditions(getCrew([both, null, dex, dex]), getCrew([both, null, qck, qck]))).toBe(true)
     })
 })
+
+describe("Replace a support", () => {
+    // What the sidebar shows with each filter of a support.
+    const describeSupport = id => CrewSwap.getSupportFilters(id).map(filter => [filter.matcher,
+        ...Object.keys(filter.params).map(i => window.matchers.support[filter.group][filter.matcher].submatchers[i].description)].join(" > "))
+
+    test("the filters of the sidebar that find what it brings", () => {
+        const bind = addUnit("Deals damage.", { support: "Once per adventure, when an enemy inflicts you with Bind, reduces Bind duration by 5 turns." })
+        const auto = addUnit("Deals damage.", { support: "Adds 10% of this character's base HP to the supported character's base HP. <b>[AUTO+]</b> When you reach the final stage, activates supported character's Special." })
+
+        expect(describeSupport(bind)).toEqual(["Debuff Activated supports", "Bind > Whole crew"])
+        expect(describeSupport(auto)).toEqual(["Activates: Special > Final", "Passive Base HP Boost"])
+        expect(CrewSwap.hasFilter(auto, CrewSwap.getSupportFilters(bind)[1])).toBe(false)
+        expect(CrewSwap.hasFilter(auto, CrewSwap.getSupportFilters(auto)[0])).toBe(true)
+    })
+
+    test("what sets it off counts too", () => {
+        const perfect = addUnit("Deals damage.", { support: "When the supported character hits a PERFECT, reduces enemies' Threshold Damage Reduction duration by 1 turn." })
+        const special = addUnit("Deals damage.", { support: "Once per adventure, when the supported character uses their special, reduces enemies' Threshold Damage Reduction duration by 1 turn." })
+
+        expect(describeSupport(perfect)).toEqual(["Tap Timing Activated supports", "Threshold Damage Reduction"])
+        expect(CrewSwap.getSupportFilters(perfect).map(filter => CrewSwap.hasFilter(special, filter))).toEqual([false, true])
+    })
+})

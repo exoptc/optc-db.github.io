@@ -1019,6 +1019,21 @@
     opacity: 0.4;
 }
 
+/* Supports are round, as in the crew. */
+.crew-who-supports {
+    margin-top: 6px;
+}
+
+#crewPanel .crew-who-supports > button,
+.crew-who-supports img,
+.crew-who-supports .material-icons {
+    border-radius: 50%;
+}
+
+.crew-who-supports > .crew-none {
+    visibility: hidden;
+}
+
 /* Somebody else is there now. */
 .crew-who .material-icons {
     position: absolute;

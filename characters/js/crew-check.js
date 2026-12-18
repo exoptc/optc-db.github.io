@@ -684,6 +684,7 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
     crew.goal = $storage.get('crewGoal', null); // {slots, supports} before the first replacement
     if (crew.goal) crew.goal.slots = crew.goal.slots.map(CrewCheck.choosePve);
     crew.swapping = null; // index of the slot that gets a replacement
+    crew.swapsSupport = false; // only its support gets one
     var setGoal = function(goal) {
         crew.goal = goal;
         $storage.set('crewGoal', goal);
@@ -752,16 +753,31 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
         crew.left = crew.stages.reduce(function(sum, stage) { return sum + stage.left; }, 0);
     };
 
+    // Instead of a support: each filter of the sidebar that finds what it brings.
+    var getSupportNeeds = function(goal, slot) {
+        var now = crew.supports[slot];
+        return CrewSwap.getSupportFilters(goal.supports[slot]).map(function(filter) {
+            var submatchers = window.matchers.support[filter.group][filter.matcher].submatchers || [ ];
+            var options = Object.keys(filter.params).map(function(i) { return submatchers[i].description; });
+            return {
+                filter: filter, effect: { key: filter.group + filter.matcher, name: filter.matcher.replace(/ supports$/, ''), icon: Utils.getFilterIcon(filter.group, filter.matcher) },
+                orbs: [ ], text: options.join(' '), isSpare: false,
+                status: !crew.swapped ? '' : now && CrewSwap.hasFilter(now, filter) ? 'met' : 'missing',
+                tip: [ filter.matcher, options.join(', '), SOURCES.support ].filter(Boolean).join('\n')
+            };
+        });
+    };
+
     var SOURCES = { captain: 'From the captain ability.', sailor: 'From the sailor ability.', potential: 'From a potential.', support: 'From the support.' };
     // What the crew loses without a character, and how much of it the new one brings.
     var updateSwap = function() {
         var goal = crew.goal || { slots: crew.slots, supports: crew.supports }, slot = crew.swapping;
         if (crew.tab !== 'swap' || crew.loading || slot === null) return;
         // Removed in another tab.
-        if (!goal.slots[slot]) return crew.swap(null);
+        if (!goal.slots[slot] || crew.swapsSupport && !goal.supports[slot]) return crew.swap(null);
         crew.swapped = crew.slots[slot] !== goal.slots[slot] || crew.supports[slot] !== goal.supports[slot];
         crew.breaks = crew.swapped && CrewSwap.breaksConditions(goal, crew);
-        crew.needs = CrewSwap.getNeeds(goal, crew, slot).map(function(need) {
+        crew.needs = crew.swapsSupport ? getSupportNeeds(goal, slot) : CrewSwap.getNeeds(goal, crew, slot).map(function(need) {
             var effect = need.effect, isWeaker = crew.swapped && need.now < need.full;
             var format = function(value) {
                 return (effect.isDebuff ? '-' : '') + (value === Infinity ? 'all' : value.toLocaleString('en') + need.unit.replace(' turns', ''));
@@ -1096,7 +1112,7 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
         $rootScope.applySuggestion([ { target: 'special', group: getDebuff(debuff.name).group, matcher: debuff.name } ]);
     };
     // Replace: each chip is a filter of the sidebar. While picking a support, it is the one for supports.
-    var getNeedFilter = function(need) { return CrewSwap.getFilter(need, crew.picksSupport ? 'support' : ''); };
+    var getNeedFilter = function(need) { return need.filter || CrewSwap.getFilter(need, crew.picksSupport ? 'support' : ''); };
     crew.canSearch = function(need) { return !!getNeedFilter(need); };
     crew.isSearched = function(need) {
         var filter = getNeedFilter(need);
@@ -1105,6 +1121,8 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
     crew.toggleNeed = function(need) {
         var filter = getNeedFilter(need);
         if (!filter) return;
+        // After a pick, the list shows all characters again.
+        if (crew.swapsSupport && !crew.picksSupport) crew.selectSupport(crew.swapping);
         if (getState(filter).enabled) getState(filter).enabled = false;
         else {
             FilterSearch.apply($rootScope.filters, filter);
@@ -1124,13 +1142,17 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
         crew.tab = tab;
         updateSwap();
     };
-    crew.getReplaced = function(slot) { return (crew.goal || crew).slots[slot]; };
+    crew.getReplaced = function(slot, isSupport) { return (crew.goal || crew)[isSupport ? 'supports' : 'slots'][slot]; };
     // After a removal, the slot still shows who it is about.
-    crew.getShown = function(slot) { return crew.slots[slot] || crew.getReplaced(slot); };
-    crew.swap = function(slot) {
+    crew.getShown = function(slot, isSupport) { return (isSupport ? crew.supports : crew.slots)[slot] || crew.getReplaced(slot, isSupport); };
+    crew.swap = function(slot, isSupport) {
         pick(null);
         clearSearched();
-        crew.swapping = crew.swapping === slot ? null : slot;
+        var isOpen = crew.swapping === slot && crew.swapsSupport === !!isSupport;
+        crew.swapping = isOpen ? null : slot;
+        crew.swapsSupport = !isOpen && !!isSupport;
+        // Instead of a support, only another support of the same character.
+        if (crew.swapsSupport) crew.selectSupport(slot);
         updateSwap();
     };
     crew.undoSwaps = function() {

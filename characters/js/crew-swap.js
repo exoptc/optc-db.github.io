@@ -209,6 +209,41 @@ CrewSwap.getFilter = function(need, source) {
     return { target: source, group: effect.group, matcher: effect.name, params: params };
 };
 
+// What a support can have that the crew does not lose: whom it supports (the search for supports does that), and its drawbacks.
+var SKIPPED = [ 'Uncategorized', 'Bad Team Effects', 'Exclude Passive Base Stat Boost Only' ];
+var isSkipped = function(matcher) { return SKIPPED.includes(matcher.group) || SKIPPED.includes(matcher.name) || /^Supporting Group/.test(matcher.name); };
+var getMatcher = function(filter) { return window.matchers[filter.target][filter.group][filter.matcher]; };
+// The sidebar keeps what is chosen in `param`.
+var withParams = function(matcher, params) {
+    return Object.assign({ }, matcher, { submatchers: (matcher.submatchers || [ ]).map(function(submatcher, i) {
+        return params[i] ? Object.assign({ }, submatcher, { param: params[i] }) : submatcher;
+    }) });
+};
+
+/**
+ * What a support brings, as the filters of the sidebar that find it.
+ * shortcut: numbers like turns or percentages are left out, any value counts; add them if players miss them.
+ * @returns {Object[]} Entries for `FilterSearch.apply`
+ */
+CrewSwap.getSupportFilters = function(id) {
+    var matchers = Object.values(window.matchers.support).flatMap(Object.values).filter(function(matcher) {
+        return !isSkipped(matcher) && CharUtils.checkMatcher(matcher, id);
+    });
+    // Auto+ already tells the stage.
+    var isAuto = matchers.some(function(matcher) { return matcher.group === 'Auto+'; });
+    return matchers.filter(function(matcher) { return !isAuto || !/Stage Activated/.test(matcher.name); }).map(function(matcher) {
+        var options = (matcher.submatchers || [ ]).map(function(submatcher, i) { return submatcher.type === 'option' ? i : -1; }).filter(function(i) { return i >= 0; });
+        var found = options.filter(function(i) { return CharUtils.checkMatcher(withParams(matcher, { [i]: true }), id); });
+        // When all options fit, as with "all characters", they tell nothing.
+        var params = { };
+        if (found.length < options.length) found.forEach(function(i) { params[i] = true; });
+        return { target: 'support', group: matcher.group, matcher: matcher.name, params: params };
+    });
+};
+
+/** @returns {boolean} Whether a unit has what a filter of `getSupportFilters` finds */
+CrewSwap.hasFilter = function(id, filter) { return CharUtils.checkMatcher(withParams(getMatcher(filter), filter.params), id); };
+
 window.CrewSwap = CrewSwap;
 
 })();
