@@ -1033,10 +1033,14 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
 
     crew.toggle = function() {
         crew.open = !crew.open;
+        crew.listShown = false;
         $storage.set('crewOpen', crew.open);
         crew.swap(null);
     };
     crew.select = function(slot) { pick(crew.picking === slot && !crew.picksSupport ? null : slot); };
+    // Phones: the crew covers the whole list. It steps aside for a pick from the list and comes back with it.
+    var phone = window.matchMedia('(max-width: 768px)');
+    crew.showList = function(isShown) { crew.listShown = isShown && phone.matches; };
     // With a filter it searches for a support that a condition asks for.
     crew.selectSupport = function(slot, filter) {
         if (!filter && crew.picking === slot && crew.picksSupport) return pick(null);
@@ -1075,17 +1079,20 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
             CharUtils.loadDetails(true).then(function() { $rootScope.$applyAsync(function() { crew.add(id); }); });
             return;
         }
-        if (!crew.open) crew.toggle();
         var isSwap = crew.picking === null && crew.tab === 'swap' && crew.swapping !== null;
         var slot = isSwap ? crew.swapping : crew.picking === null ? crew.slots.indexOf(null) : crew.picking;
+        // Phones stay on the list, the count on the crew button shows the new one. A full crew opens to say why nothing happened.
+        if (!crew.open && (slot < 0 || !phone.matches)) crew.toggle();
         if (slot < 0) {
             crew.problem = 'The crew is full. Remove a character first.';
         } else if (!crew.picksSupport) {
             crew.put(id, slot);
+            crew.showList(false);
         } else if (CrewCheck.canSupport(id, crew.slots[slot])) {
             crew.supports[slot] = id;
             pick(null);
             update();
+            crew.showList(false);
         } else if (crew.swapsSupport && slot === crew.swapping) {
             pairWith(id);
         } else {

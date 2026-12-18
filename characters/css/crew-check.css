@@ -91,18 +91,94 @@
 }
 
 @media (max-width: 768px) {
-    /* A sheet over the list, in gold like the crew button that opens it. */
+    /* All of the screen or nothing: the tabs on top, below them the slots and what they lead to. */
     #crewPanel {
         --crew-bg: color-mix(in srgb, var(--row-wood) 45%, var(--bg-secondary));
-        position: relative;
-        border-top: 2px solid var(--row-gold);
-        border-radius: 14px 14px 0 0;
-        box-shadow: 0 -6px 14px rgb(0 0 0 / 35%);
+        position: fixed;
+        inset: 0;
+        z-index: 1020; /* below the details and the tips */
+        flex-direction: column;
+        gap: 0;
+        height: auto;
+        padding-top: 0;
+        border: none;
+        overflow-y: auto;
+        overscroll-behavior: contain;
     }
 
-    #crewPanel:has(> .rumble-slots) {
-        height: clamp(90px, var(--crew-height, 354px), 70vh);
-        padding-top: 14px; /* below the handle */
+    #crewPanel > .crew-result {
+        display: contents;
+    }
+
+    /* The sheet scrolls, so nothing in it has to shrink. */
+    #crewPanel > *, #crewPanel > .crew-result > * {
+        flex-shrink: 0;
+    }
+
+    #crewPanel .crew-tabs {
+        order: -1;
+        margin: 0 -8px 8px;
+        padding: 0 4px;
+        border-bottom: 2px solid var(--row-gold);
+    }
+
+    #crewPanel .crew-resize {
+        display: none;
+    }
+
+    /* Experimental and Clear wait behind "more", the tabs need the line. */
+    .crew-result > .crew-head:not(.crew-more-shown) {
+        display: none;
+    }
+
+    #crewPanel .crew-show-list {
+        position: sticky;
+        bottom: 0;
+        flex: none;
+        min-height: 44px;
+        margin: auto -8px -8px;
+        border: none;
+        border-top: 2px solid var(--row-gold);
+        border-radius: 0;
+        background: var(--row-wood);
+        color: var(--row-gold);
+        font-weight: bold;
+    }
+
+    /* For a pick from the list, only a bar is left, above the filters. */
+    #crewPanel.crew-aside {
+        position: static;
+        padding: 6px 8px;
+        border-top: 2px solid var(--row-gold);
+        overflow: visible;
+    }
+
+    #crewPanel.crew-aside > :not(.crew-bar) {
+        display: none;
+    }
+
+    .crew-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .crew-bar > span {
+        flex: 1;
+    }
+
+    .crew-bar .material-icons {
+        font-size: 18px;
+        vertical-align: -4px;
+    }
+
+    #crewPanel .crew-bar > button {
+        flex: none;
+        min-height: 36px;
+        padding: 0 14px;
+        border-color: var(--row-gold);
+        color: var(--row-gold);
+        font-weight: bold;
     }
 
     /* All eight in one row, with what they cost above the subs, leave more room for the result. */
@@ -140,32 +216,12 @@
         height: 22px;
     }
 
-    /* The six in a row above the results, so the results get the whole width. Higher, as the row takes from the height. */
-    #crewPanel:not(:has(> .rumble-slots)) {
-        flex-direction: column;
-        gap: 8px;
-        height: clamp(90px, var(--crew-height, 300px), 70vh);
-        padding-top: 14px; /* below the handle */
-    }
-
+    /* The six in a row above the results, so the results get the whole width. */
     #crewPanel > .crew-slots:not(.rumble-slots) {
         --slot: min(52px, (100vw - 46px) / 6);
         grid-template: auto / repeat(6, var(--slot));
         justify-content: space-between;
         overflow: visible;
-    }
-
-
-    #crewPanel .crew-resize {
-        top: -14px;
-        left: calc(50% - 32px);
-        width: 64px;
-        height: 24px;
-        border-radius: 12px;
-    }
-
-    .crew-resize .material-icons {
-        transform: rotate(-45deg);
     }
 }
 
@@ -381,7 +437,7 @@
     background: var(--crew-bg);
 }
 
-#crewPanel .crew-tabs > button:not(.crew-close) {
+#crewPanel .crew-tabs > button:not(.crew-close, .crew-more) {
     flex: auto;
     min-height: 36px;
     padding: 4px 6px;
@@ -411,13 +467,13 @@
     line-height: 20px;
 }
 
-#crewPanel .crew-close {
+#crewPanel .crew-close, #crewPanel .crew-more {
     flex: none;
     align-self: center;
     margin-left: 8px;
 }
 
-.crew-close > .material-icons {
+.crew-close > .material-icons, .crew-more > .material-icons {
     display: block;
     font-size: 18px;
 }
@@ -588,7 +644,7 @@
 
 /* The text needs the room, so the status is a badge at the icon of the ability. */
 @media (max-width: 768px) {
-    #crewPanel .crew-tabs > button:not(.crew-close) {
+    #crewPanel .crew-tabs > button:not(.crew-close, .crew-more) {
         flex: 1 1 40%;
         padding: 2px;
         font-size: 13px;
