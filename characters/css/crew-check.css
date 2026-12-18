@@ -94,7 +94,7 @@
     /* All of the screen or nothing: the slots and what they lead to, the tabs at the bottom. */
     #crewPanel {
         --crew-bg: color-mix(in srgb, var(--row-wood) 45%, var(--bg-secondary));
-        --crew-tabs: 46px;
+        --crew-tabs: 56px;
         position: fixed;
         inset: 0;
         z-index: 99; /* above the page, below the details (100) */
@@ -122,9 +122,11 @@
         order: 2;
         top: auto;
         bottom: 0;
+        align-items: center;
+        gap: 2px;
         height: var(--crew-tabs);
         margin: auto -8px 0;
-        padding: 0 4px;
+        padding: 0 8px;
         border-top: 2px solid var(--row-gold);
     }
 
@@ -655,25 +657,41 @@
 
 /* The text needs the room, so the status is a badge at the icon of the ability. */
 @media (max-width: 768px) {
+    /* At the bottom like the bar of an app: everything as high and on one line, the open tab as a pill. */
     #crewPanel .crew-tabs > button:not(.crew-close, .crew-clear) {
-        border-top: 3px solid transparent;
-        border-bottom: none;
-        flex: 1 1 40%;
-        padding: 2px;
+        flex: 1 1 0;
+        height: 40px;
+        min-height: 0;
+        padding: 0 4px;
+        border: none;
+        border-radius: 20px;
         font-size: 13px;
+        white-space: nowrap;
     }
 
     #crewPanel .crew-tabs > button[aria-pressed="true"] {
-        border-top-color: var(--row-gold);
+        background: color-mix(in srgb, var(--row-gold) 18%, transparent);
+    }
+
+    /* Clear only empties, so it stays quiet next to the crew button. */
+    #crewPanel .crew-tabs > .crew-clear {
+        height: 40px;
+        margin-left: 2px;
+        padding: 0 6px;
+        border-color: transparent;
+        background: none;
+        color: var(--text-secondary);
+        font-size: 13px;
     }
 
     #crewPanel .crew-tabs > .crew-toggle {
         display: grid;
         place-items: center;
-        width: 48px;
-        height: 38px;
+        width: 46px;
+        height: 40px;
+        margin-left: 2px;
         padding: 0;
-        border-radius: 6px;
+        border-radius: 8px;
     }
 
     .crew-tab-more {
