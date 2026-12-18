@@ -75,8 +75,22 @@ directives.linkButton = function() {
  * Filters * 
  ***********/
 
+// What a support adds to the one it supports, "Adds 5% of this character's base ATK, HP and RCV to the supported character's base
+// ATK, HP and RCV", is in almost every support text. Only the page shortens it, the whole sentence stays in the title.
+var SUPPORT_STATS = /\badds (\d+(?:\.\d+)?%) of this character's base ((?:ATK|HP|RCV)(?:(?:, | and )(?:ATK|HP|RCV))*) to the supported character's base \2/gi;
+// With the support at hand, also what that is at its highest level.
+// shortcut: rounds down and leaves out limit breaks; check against the game if players report other numbers.
+var shortenSupportStats = function(text, share, stats, unit) {
+    var names = stats.toUpperCase().match(/ATK|HP|RCV/g);
+    var values = !unit || !unit.maxLevel ? '' : ' (Lv. ' + unit.maxLevel + ': ' + names.map(function(stat) {
+        return '+' + Math.floor(parseFloat(share) * unit['max' + stat] / 100).toLocaleString('en') + ' ' + stat;
+    }).join(', ') + ')';
+    return '<span title="' + text + '">+' + share + ' of this character\'s base ' + names.join(', ') + values + '</span>';
+};
+
 filters.decorate = function() {
-    return function(input) {
+    // `unit`: whose text it is, for numbers that depend on it
+    return function(input, unit) {
         if (!input) return 'None';
         if (Array.isArray(input)) { input = input[0]; }
         if (input.constructor != String) return 'N/A';
@@ -91,7 +105,9 @@ filters.decorate = function() {
                 '<span class="badge text-icon $1" title="$1">' + Utils.getIcon('orb-$1') + '<span class="icon-name">$1</span></span>')
             // Between two icons without words, e.g. "[STR] and [DEX]". "or" makes a difference and stays.
             .replace(/(<\/span><\/span>)(, and |, | and )(?=<span class="[^"]*text-icon[^>]*><img[^>]*><span)/g,
-                '$1<span class="icon-separator">$2</span>');
+                '$1<span class="icon-separator">$2</span>')
+            // Last, as the steps before would change the icons and the title.
+            .replace(SUPPORT_STATS, function(text, share, stats) { return shortenSupportStats(text, share, stats, unit); });
     };
 };
 

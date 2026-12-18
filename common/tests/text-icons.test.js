@@ -32,6 +32,16 @@ describe('Icons in ability texts', () => {
             expect(plain(filters.decorate(text))).toBe(text.replace(/[[\]]/g, ""))
     })
 
+    it('shortens the base stats that a support adds', () => {
+        expect(shown("Adds 5% of this character's base ATK, HP and RCV to the supported character's base ATK, HP and RCV. When the supported character hits a PERFECT, recovers 1,000 HP."))
+            .toBe("+5% of this character's base ATK, HP, RCV. When the supported character hits a PERFECT, recovers 1,000 HP.")
+        expect(shown("Reduces damage received from [STR] characters by 3%, and adds 2.5% of this character's base hp to the supported character's base hp."))
+            .toBe("Reduces damage received from <type-STR> characters by 3%, and +2.5% of this character's base HP.")
+        // With the support, what that is at its highest level.
+        expect(plain(filters.decorate("Adds 5% of this character's base ATK and HP to the supported character's base ATK and HP.", { maxLevel: 99, maxATK: 1513, maxHP: 3127 })))
+            .toBe("+5% of this character's base ATK, HP (Lv. 99: +75 ATK, +156 HP).")
+    })
+
     it('needs no words for the main name of an icon and for lists of them', () => {
         expect(shown("boosts HP of Fighter, Driven, and Free Spirit characters by 1.5x, makes [DEX], [RCV] and [TND] orbs beneficial"))
             .toBe("boosts HP of <class-Fighter><class-Driven><class-Free_Spirit> characters by 1.5x, makes <type-DEX><orb-RCV><orb-TND> orbs beneficial")

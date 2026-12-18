@@ -1727,6 +1727,16 @@ tr.preview td:nth-child(2) > a:after {
     border-color: var(--text-primary) !important;
 }
 
+/* The searches under abilities, e.g. "Search for supported characters". */
+.query-button {
+    margin: 6px 0 2px;
+}
+
+.query-button .material-icons {
+    font-size: 16px;
+    vertical-align: -3px;
+}
+
 @media (min-width: 768px) {
     .modal-footer .btn:after {
         content: attr(title);

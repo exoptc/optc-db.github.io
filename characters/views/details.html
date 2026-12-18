@@ -810,7 +810,7 @@
                                             ng-bind-html="stage.Characters | decorate"></span>
                                         <div ng-repeat="item in stage.description track by $index"><strong>Lv.
                                                 {{::$index + 1}}:</strong>
-                                            <span ng-bind-html="item | decorate"></span><br>
+                                            <span ng-bind-html="item | decorate:unit"></span><br>
                                         </div>
                                         <add-support-query criteria="stage.Characters"
                                             excluded-families="families"></add-support-query>

@@ -886,7 +886,7 @@ directives.goBack = function ($state, $rootScope) {
 			restrict: "E",
 			scope: { criteria: "=", excludedFamilies: "=" },
 			template:
-				'<a role="button" ng-if="query" ui-sref="main.search({query:query})"><b>Search for these characters</b></a>',
+				'<a role="button" class="btn btn-default btn-sm query-button" ng-if="query" ui-sref="main.search({query:query})"><i class="material-icons">search</i> Search for these characters</a>',
 			link: function (scope, element, attrs) {
 				scope.query = Utils.generateSuperSpecialQuery(
 					scope.criteria,
@@ -901,7 +901,7 @@ directives.goBack = function ($state, $rootScope) {
 			restrict: "E",
 			scope: { criteria: "=", excludedFamilies: "=" },
 			template:
-				'<a role="button" ng-if="query" ui-sref="main.search({query:query})"><b>Search for supported characters</b></a>',
+				'<a role="button" class="btn btn-default btn-sm query-button" ng-if="query" ui-sref="main.search({query:query})"><i class="material-icons">search</i> Search for supported characters</a>',
 			link: function (scope, element, attrs) {
 				scope.query = Utils.generateSupportedCharactersQuery(
 					scope.criteria,
@@ -916,7 +916,7 @@ directives.goBack = function ($state, $rootScope) {
 			restrict: "E",
 			scope: { uid: "=" },
 			template:
-				'<a role="button" ng-if="query" ui-sref="main.search({query:query})"><b>Search for attachable supports</b></a>',
+				'<a role="button" class="btn btn-default btn-sm query-button" ng-if="query" ui-sref="main.search({query:query})"><i class="material-icons">search</i> Search for attachable supports</a>',
 			link: function (scope, element, attrs) {
 				scope.query = Utils.generateAttachableSupportsQuery(scope.uid);
 			},
@@ -928,7 +928,7 @@ directives.goBack = function ($state, $rootScope) {
 			restrict: "E",
 			scope: { criteria: "=", excludedFamilies: "=" },
 			template:
-				'<a role="button" ng-if="query" ui-sref="main.search({query:query})"><b>Search for these characters</b></a>',
+				'<a role="button" class="btn btn-default btn-sm query-button" ng-if="query" ui-sref="main.search({query:query})"><i class="material-icons">search</i> Search for these characters</a>',
 			link: function (scope, element, attrs) {
 				scope.query = Utils.generateSuperTandemQuery(
 					scope.criteria,
