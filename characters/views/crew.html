@@ -106,7 +106,7 @@ In the middle: who is ahead, and by how many levels."><i class="material-icons" 
         <h3 class="crew-name">
             <a ui-sref="main.search.view({ id: $root.crew.getUnitId(member.id) })"><img unit-thumbnail="{{member.id}}" alt="" /> {{member.name}}</a>
             <span class="crew-summary {{item.status}}" ng-repeat="item in member.summary" data-tip="{{$root.crew.statuses[item.status].label}}"><i
-                class="material-icons" role="img" aria-label="{{$root.crew.statuses[item.status].label}}">{{$root.crew.statuses[item.status].icon}}</i>{{item.status === 'missing' || item.status === 'unsure' ? item.count : ''}}</span>
+                class="material-icons" role="img" aria-label="{{$root.crew.statuses[item.status].label}}">{{$root.crew.statuses[item.status].icon}}</i>{{item.status === 'missing' || item.status === 'weaker' || item.status === 'unsure' ? item.count : ''}}</span>
         </h3>
 
         <div class="crew-condition {{condition.status}}" ng-repeat="condition in member.conditions">

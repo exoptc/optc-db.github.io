@@ -322,6 +322,11 @@ var getStrength = function(text, matcher) {
     }).sort(function(a, b) { return b.value - a.value || b.turns - a.turns; })[0];
 };
 
+/** @returns {boolean} Whether the crew still gets a weaker version without the condition, "..., by 1.75x otherwise" */
+CrewCheck.hasFallback = function(condition) {
+    return condition.sections.every(function(section) { return /\botherwise\b/i.test(section.text); });
+};
+
 /**
  * @param {string} key "special", "captain", "sailor" or "potential"
  * @returns {string} The ability without the sentences whose condition the crew does not meet
@@ -670,6 +675,7 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
         statuses: {
             met: { icon: 'check_circle', label: 'Met' },
             missing: { icon: 'cancel', label: 'Not met' },
+            weaker: { icon: 'remove_circle', label: 'Not met, only the weaker version applies' },
             likely: { icon: 'check_circle_outline', label: 'Probably met, a special or support of the crew brings it' },
             unsure: { icon: 'help', label: 'Depends on the fight or is not certain' },
             inactive: { icon: 'block', label: 'Has no effect' },
@@ -949,6 +955,7 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
                 condition.support = condition.activation && crew.supports[member.slot];
                 // Nothing that the player could fix with other characters.
                 if (condition.wrongSlot) condition.status = 'inactive';
+                else if (condition.status === 'missing' && CrewCheck.hasFallback(condition)) condition.status = 'weaker';
                 condition.tip = [ crew.statuses[condition.status].label + '.' ].concat(condition.sections.map(function(section) {
                     return section.name + ': ' + section.text;
                 })).join('\n\n');
@@ -984,10 +991,10 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
                 });
             });
             // What is left to do, or a check mark.
-            member.summary = [ 'missing', 'unsure', 'likely', 'met' ].map(function(status) {
+            member.summary = [ 'missing', 'weaker', 'unsure', 'likely', 'met' ].map(function(status) {
                 return { status: status, count: member.conditions.filter(function(condition) { return condition.status === status; }).length };
             }).filter(function(item) { return item.count; });
-            var isOpen = function(item) { return item.status === 'missing' || item.status === 'unsure'; };
+            var isOpen = function(item) { return /^(missing|weaker|unsure)$/.test(item.status); };
             member.summary = member.summary.some(isOpen) ? member.summary.filter(isOpen) : member.summary.slice(0, 1);
             return member;
         }).filter(function(member) { return member.conditions.length; });

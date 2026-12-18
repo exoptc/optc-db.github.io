@@ -327,6 +327,9 @@ describe("Crew check", () => {
         expect(CrewCheck.choose(4688)).toBe(4688)
         const teach = id => CrewCheck.check([2400, 2402, 3145, id])[1].conditions[0]
         expect(teach(psy)).toMatchObject({ status: "missing", groups: [{ have: 1 }] })
+        // "..., by 1.75x otherwise": the page shows it as weaker, not as missing.
+        expect(CrewCheck.hasFallback(teach(psy))).toBe(true)
+        expect(CrewCheck.hasFallback({ sections: [{ text: "If your crew has 2 [STR] characters, boosts ATK by 2x" }] })).toBe(false)
         expect(teach(str)).toMatchObject({ status: "met", groups: [{ have: 2 }] })
         for (const id of [psy, str]) {
             expect(CrewCheck.isTarget("[PSY]", id)).toBe(id === psy)

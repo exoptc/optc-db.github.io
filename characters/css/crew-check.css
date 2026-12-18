@@ -428,7 +428,7 @@
 
 /* Three levels: the character on wood, its conditions in rows with the same columns, and who helps or is missing as small labels.
    Only what is left to do has a color, so it is the first thing to see. */
-.crew-result :is(.met, .likely, .missing, .unsure, .inactive, .always, .temporary, .nobody) {
+.crew-result :is(.met, .likely, .missing, .weaker, .unsure, .inactive, .always, .temporary, .nobody) {
     --status: var(--text-secondary);
 }
 
@@ -444,7 +444,7 @@
     --status: #e0554d;
 }
 
-.crew-result :is(.unsure, .nobody) {
+.crew-result :is(.weaker, .unsure, .nobody) {
     --status: #c98a00;
 }
 
@@ -516,7 +516,7 @@
     border-top: 1px solid color-mix(in srgb, var(--border-color) 60%, transparent);
 }
 
-.crew-result :is(.crew-condition, .crew-boost):is(.missing, .unsure, .nobody) {
+.crew-result :is(.crew-condition, .crew-boost):is(.missing, .weaker, .unsure, .nobody) {
     border-left-color: var(--status);
     background: color-mix(in srgb, var(--status) 12%, transparent);
 }
