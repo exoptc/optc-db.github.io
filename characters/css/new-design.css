@@ -1188,7 +1188,7 @@
     display: block;
 }
 
-/* There is no icon for BAL, so keep the labels on one line. */
+/* The six styles in one row, each icon above its label. */
 #rumble-style-filter .filter {
     display: grid;
     align-content: end;

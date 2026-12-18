@@ -106,8 +106,7 @@
 				};
 
 				var getStyleIcon = function(style) {
-					// There is no icon for BAL.
-					return '<span title="' + style + '">' + (style === 'BAL' ? style : Utils.getIcon('style-' + style) + '<span class="icon-name">' + style + '</span>') + '</span>';
+					return '<span title="' + style + '">' + Utils.getIcon('style-' + style) + '<span class="icon-name">' + style + '</span></span>';
 				};
 
 				// Phones show a card per unit instead of columns, with the chosen additional columns at its end.
