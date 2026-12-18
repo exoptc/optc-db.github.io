@@ -24,7 +24,7 @@
 <section class="char-frame" id="card-details" ng-if="::!classic">
     <div class="frame-art">
         <!-- Images instead of backgrounds, which dark mode extensions tend to remove. -->
-        <div class="frame-image" ng-click="openBigThumbTab(unit.id)" title="Open the full image">
+        <div class="frame-image">
             <img class="frame-backdrop" ng-src="{{::frame.image}}" alt="" />
             <img ng-src="{{::frame.image}}" alt="{{::unit.name}}"
                 onerror="this.onerror = null; this.src = '../api/images/common/noimage.png'" />
@@ -39,10 +39,15 @@
                 aria-label="{{::mark.name}}" scroll-to-section="card-{{::mark.section}}"><span
                     ng-bind-html="::(mark.icon | icon)"></span><small ng-if="::mark.caption">{{::mark.caption}}</small></button>
         </div>
-        <label class="frame-log">
-            <input type="checkbox" ng-model="characterLog[id]" ng-change="checkLog()" />
-            In Character Log
-        </label>
+        <div class="frame-actions">
+            <!-- Only this button opens the image, so a tap next to something else does not leave the page. -->
+            <button type="button" class="frame-full" ng-click="openBigThumbTab(unit.id)" title="Open the full image"
+                aria-label="Open the full image"><i class="material-icons">open_in_full</i></button>
+            <label class="frame-log">
+                <input type="checkbox" ng-model="characterLog[id]" ng-change="checkLog()" />
+                In Character Log
+            </label>
+        </div>
         <div class="frame-potentials">
             <button type="button" class="frame-icon" ng-repeat="potential in ::frame.potentials" title="{{::potential.name}}"
                 aria-label="{{::potential.name}}" scroll-to-section="card-potential"><span ng-if="::potential.icon"

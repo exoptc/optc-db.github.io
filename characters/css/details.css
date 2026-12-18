@@ -36,7 +36,6 @@
 
 .frame-image {
     container-type: inline-size;
-    cursor: zoom-in;
 }
 
 /* Tall images have a wide transparent margin, a square cuts it off. */
@@ -62,8 +61,8 @@
     position: relative;
 }
 
-/* Clicks between the labels open the image. */
-.frame-classes, .frame-marks, .frame-potentials {
+/* Over the image, only their buttons take a click. */
+.frame-classes, .frame-marks, .frame-potentials, .frame-actions {
     position: absolute;
     z-index: 1;
     display: flex;
@@ -152,6 +151,23 @@
     object-fit: contain;
 }
 
+.frame-full {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    background: rgb(0 0 0 / 55%);
+    color: #fff;
+}
+
+.frame-full .material-icons {
+    font-size: 20px;
+}
+
 .frame-no-icon {
     display: grid;
     place-items: center;
@@ -164,15 +180,19 @@
     font-weight: bold;
 }
 
-.frame-log {
-    position: absolute;
-    z-index: 1;
+.frame-actions {
     bottom: 10px;
     left: 10px;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    max-width: 50%;
+}
+
+.frame-log {
     display: flex;
     align-items: center;
     gap: 6px;
-    max-width: 40%;
     margin: 0;
     font-size: 12px;
     line-height: 1.1;
