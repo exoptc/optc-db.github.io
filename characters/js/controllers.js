@@ -104,6 +104,77 @@
         $scope.query = "";
       };
 
+      $scope.screenshots = null;
+
+      // Until the player searches for something else.
+      $scope.isScreenshotShown = function () {
+        return !!$scope.screenshots && $scope.screenshots.query === $scope.query;
+      };
+
+      async function findInScreenshots(files) {
+        var search = $scope.screenshots = { query: $scope.query, previews: [], text: 'Looking for characters…' };
+        var ids = new Set(), count = 0, lost = 0;
+        for (var file of files) {
+          // The player searches for something else meanwhile.
+          if ($scope.screenshots !== search || $scope.query !== search.query) break;
+          try {
+            var result = await ImageSearch.find(file);
+            result.ids.forEach(function (id) { ids.add(id); });
+            count += result.count;
+            search.previews.push(result.preview);
+          } catch (error) {
+            console.error(error);
+            lost++;
+          }
+        }
+        $scope.$applyAsync(function () {
+          if ($scope.screenshots !== search) return;
+          if ($scope.query !== search.query) {
+            $scope.screenshots = null;
+            return;
+          }
+          if (ids.size) $scope.query = search.query = 'units:' + Array.from(ids).join('|');
+          search.isOwnQuery = ids.size > 0;
+          search.text = lost && !search.previews.length ? 'Could not read the screenshot'
+            : (!count ? 'No characters recognized. Their portraits have to be fully visible.'
+              : count + (count === 1 ? ' portrait' : ' portraits') + ' recognized')
+            + (lost ? ', ' + lost + (lost === 1 ? ' file' : ' files') + ' could not be read' : '');
+        });
+      }
+
+      $scope.pickScreenshots = function () {
+        document.getElementById('screenshotInput').click();
+      };
+
+      $scope.showScreenshots = function () {
+        document.getElementById('screenshotDialog').showModal();
+      };
+
+      $scope.closeScreenshots = function () {
+        if ($scope.screenshots.isOwnQuery) $scope.clearQuery();
+        $scope.screenshots = null;
+      };
+
+      // From the button, the clipboard or dropped onto the page.
+      function takeScreenshots(e, files) {
+        var images = Array.from(files).filter(function (file) { return file.type.startsWith('image/'); });
+        if (!images.length) return;
+        e.preventDefault();
+        $scope.$applyAsync(function () { findInScreenshots(images); });
+      }
+      document.addEventListener('change', function (e) {
+        if (e.target.id !== 'screenshotInput') return;
+        takeScreenshots(e, e.target.files);
+        e.target.value = ''; // The same file again is a change, too.
+      });
+      document.addEventListener('paste', function (e) { takeScreenshots(e, e.clipboardData.files); });
+      document.addEventListener('dragover', function (e) { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); });
+      document.addEventListener('drop', function (e) {
+        if (!e.dataTransfer.types.includes('Files')) return;
+        e.preventDefault();
+        takeScreenshots(e, e.dataTransfer.files);
+      });
+
       // Both the picker and Crew Check replace the text, even before the URL catches up.
       $rootScope.applySuggestion = function (suggestion) {
         $scope.clearQuery();
