@@ -505,7 +505,7 @@
     opacity: 0.6;
 }
 
-#queryContainer > #crewToggle, #crewPanel .crew-toggle {
+#queryContainer > #crewToggle, #crewPanel .crew-toggle, #crewPanel .crew-clear {
     position: relative;
     border: 2px solid #e7aa3e;
     background: linear-gradient(#ffe49b, #f8b640);
@@ -513,7 +513,7 @@
     box-shadow: inset 0 1px #fff3cc, 0 2px 0 #97511b;
 }
 
-#queryContainer > #crewToggle.active, #crewPanel .crew-toggle {
+#queryContainer > #crewToggle.active, #crewPanel .crew-toggle, #crewPanel .crew-clear {
     background: #402d22;
     color: #ffda7e;
     box-shadow: inset 0 2px 4px #211209;

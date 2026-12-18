@@ -673,14 +673,13 @@
         background: color-mix(in srgb, var(--row-gold) 18%, transparent);
     }
 
-    /* Clear only empties, so it stays quiet next to the crew button. */
+    /* Clear and the crew button are one block, so Clear is about the crew and no tab. */
     #crewPanel .crew-tabs > .crew-clear {
         height: 40px;
-        margin-left: 2px;
-        padding: 0 6px;
-        border-color: transparent;
-        background: none;
-        color: var(--text-secondary);
+        margin-left: 8px;
+        padding: 0 10px 0 12px;
+        border-right: none;
+        border-radius: 8px 0 0 8px;
         font-size: 13px;
     }
 
@@ -689,9 +688,13 @@
         place-items: center;
         width: 46px;
         height: 40px;
-        margin-left: 2px;
         padding: 0;
         border-radius: 8px;
+    }
+
+    #crewPanel .crew-tabs > .crew-clear + .crew-toggle {
+        margin-left: -2px; /* the gap of the tabs */
+        border-radius: 0 8px 8px 0;
     }
 
     .crew-tab-more {
