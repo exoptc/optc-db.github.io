@@ -123,9 +123,10 @@ In the middle: who is ahead, and by how many levels."><i class="material-icons" 
                         aria-label="As support of this character" ng-bind-html="'section-support-button' | icon"></span>
                     <span ng-if="group.each">one of each</span>
                     <span ng-if="group.sameType">of the same type</span>
-                    <span ng-repeat="kind in group.kinds | limitTo: (group.all ? 99 : group.limit)" ng-attr-data-tip="{{kind.icon ? kind.value : undefined}}"
-                        class="{{kind.icon ? 'crew-kind-icon' : 'unit-tag ' + (kind.tagClass || 'crew-outline')}}" ng-class="{ 'crew-present': group.present.includes(kind) }"><span
-                        ng-if="kind.icon" role="img" aria-label="{{kind.value}}" ng-bind-html="kind.icon | icon"></span>{{kind.icon ? '' : kind.value}}</span>
+                    <span ng-repeat="kind in group.kinds | limitTo: (group.all ? 99 : group.limit)" ng-attr-data-tip="{{kind.icon || group.units.get(kind) ? kind.value : undefined}}"
+                        class="{{kind.icon ? 'crew-kind-icon' : 'unit-tag ' + (kind.tagClass || 'crew-outline')}}" ng-class="{ 'crew-present': group.present.includes(kind), 'crew-unit': group.units.get(kind) }"><span
+                        ng-if="kind.icon" role="img" aria-label="{{kind.value}}" ng-bind-html="kind.icon | icon"></span><img ng-repeat="id in group.units.get(kind)"
+                        unit-thumbnail="{{id}}" alt="" />{{kind.icon ? '' : kind.value}}</span>
                     <button type="button" ng-if="group.kinds.length > group.limit && !group.all" ng-click="group.all = true"
                         title="Show all">+{{group.kinds.length - group.limit}}</button>
                     <span ng-if="group.support === 'too'" class="crew-kind-icon" data-tip="In the crew or as support of this character">or <span role="img"

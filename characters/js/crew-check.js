@@ -948,9 +948,14 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
                 }
                 condition.lists = condition.groups.map(function(group, i) { return Object.assign(group, { word: i && 'or' }); })
                     .concat(condition.required.map(function(group) { return Object.assign(group, { word: 'and' }); }));
+                // The portraits of all who count for a name take less room than the name and match the number.
+                var members = Array.from(new Set(crew.slots.concat(crew.supports).filter(Boolean)));
                 condition.lists.forEach(function(group) {
                     group.searches = CrewCheck.getSearches(group);
                     group.kinds.forEach(showKind);
+                    group.units = new Map(group.present.filter(function(kind) { return kind.field === 'family'; }).map(function(kind) {
+                        return [ kind, members.filter(function(id) { return isKind(id, kind); }) ];
+                    }).filter(function(entry) { return entry[1].length; }));
                     // Who is there comes first. Who could also be there matters only as long as somebody is missing.
                     var isDone = condition.status === 'met' || condition.status === 'likely';
                     var isNames = group.kinds.every(function(kind) { return kind.field === 'family'; });

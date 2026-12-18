@@ -25,12 +25,13 @@
 #crewPanel {
     grid-area: crew;
     --slot: 58px;
+    --crew-bg: var(--bg-primary);
     display: flex;
     gap: 12px;
     height: clamp(90px, var(--crew-height, 222px), 70vh);
     padding: 8px;
     border-block: 1px solid var(--border-color);
-    background: var(--bg-primary);
+    background: var(--crew-bg);
     color: var(--text-primary);
 }
 
@@ -90,8 +91,13 @@
 }
 
 @media (max-width: 768px) {
+    /* A sheet over the list, in gold like the crew button that opens it. */
     #crewPanel {
+        --crew-bg: color-mix(in srgb, var(--row-wood) 45%, var(--bg-secondary));
         position: relative;
+        border-top: 2px solid var(--row-gold);
+        border-radius: 14px 14px 0 0;
+        box-shadow: 0 -6px 14px rgb(0 0 0 / 35%);
     }
 
     #crewPanel:has(> .rumble-slots) {
@@ -99,20 +105,56 @@
         padding-top: 14px; /* below the handle */
     }
 
+    /* All eight in one row, with what they cost above the subs, leave more room for the result. */
     #crewPanel > .rumble-slots {
-        --slot: 46px;
+        --slot: min(46px, (100vw - 56px) / 8);
+        flex-wrap: nowrap;
+        gap: 10px;
     }
 
-    /* The names next to the slots leave more room for the result. */
     #crewPanel > .rumble-slots > .crew-row {
-        grid: var(--slot) / 30px;
-        grid-auto-flow: column;
-        align-items: center;
+        gap: 2px 4px;
     }
 
-    #crewPanel :is(.rumble-slots .crew-slot, .crew-cost) {
-        grid-row: 1;
+    #crewPanel .rumble-slots .crew-row-name {
+        grid-area: 1 / 1;
     }
+
+    #crewPanel .rumble-slots .crew-cost {
+        grid-area: 1 / 1 / 2 / span 3;
+        justify-self: end;
+        white-space: nowrap;
+        font-size: 11px;
+        line-height: 14px;
+    }
+
+    #crewPanel .rumble-slots .crew-cost > strong {
+        display: inline;
+        margin: 0 2px;
+        font-size: 12px;
+        line-height: 14px;
+    }
+
+    #crewPanel .rumble-slots .crew-remove {
+        width: 22px;
+        height: 22px;
+    }
+
+    /* The six in a row above the results, so the results get the whole width. Higher, as the row takes from the height. */
+    #crewPanel:not(:has(> .rumble-slots)) {
+        flex-direction: column;
+        gap: 8px;
+        height: clamp(90px, var(--crew-height, 300px), 70vh);
+        padding-top: 14px; /* below the handle */
+    }
+
+    #crewPanel > .crew-slots:not(.rumble-slots) {
+        --slot: min(52px, (100vw - 46px) / 6);
+        grid-template: auto / repeat(6, var(--slot));
+        justify-content: space-between;
+        overflow: visible;
+    }
+
 
     #crewPanel .crew-resize {
         top: -14px;
@@ -336,7 +378,7 @@
     z-index: 1;
     display: flex;
     margin-bottom: 6px;
-    background: var(--bg-primary);
+    background: var(--crew-bg);
 }
 
 #crewPanel .crew-tabs > button:not(.crew-close) {
@@ -577,7 +619,7 @@
         right: -2px;
         bottom: -2px;
         border-radius: 50%;
-        background: var(--bg-primary);
+        background: var(--crew-bg);
         font-size: 20px;
     }
 }
@@ -804,6 +846,15 @@
 .crew-outline {
     border: 1px solid var(--border-color);
     color: var(--text-secondary);
+}
+
+/* Who of the crew counts for a name: their portraits before it. */
+.crew-unit > img {
+    width: 22px;
+    height: 22px;
+    margin: 0 4px 0 -3px;
+    border-radius: 3px;
+    vertical-align: -6px;
 }
 
 .crew-outline.crew-present {
