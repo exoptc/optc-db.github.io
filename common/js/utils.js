@@ -576,6 +576,11 @@
 
 	/* * * * * Game icons * * * * */
 
+	/** BAL is what the data says for characters without a Rumble style of their own, the game calls them "other". */
+	utils.getStyleName = function (style) {
+		return style === "BAL" ? "Other" : style;
+	};
+
 	/**
 	 * @param {string} name File name in api/images/common/icons, e.g. "type-STR" or "class-Free Spirit".
 	 * @returns {string} Decorative image; always render the readable name next to it.

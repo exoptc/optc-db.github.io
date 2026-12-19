@@ -18,10 +18,10 @@
             </div>
             <div class="modal-header" ng-if="!unit" style="height: 50px;"></div>
 
-<div class="modal-body" id="modal-body-top">
+<div class="modal-body" id="modal-body-top" ng-class="{ 'rumble-first': $root.rumbleView && (rumble || details).festStats }">
             
 <!-- Frame around the image, like the Character Details of the game -->
-<section class="char-frame" id="card-details" ng-if="::!classic">
+<section class="char-frame" id="card-details" ng-if="::!classic" ng-class="{ 'rumble-view': $root.rumbleView && (rumble || details).festStats }">
     <div class="frame-art">
         <!-- Images instead of backgrounds, which dark mode extensions tend to remove. -->
         <div class="frame-image">
@@ -29,10 +29,19 @@
             <img ng-src="{{::frame.image}}" alt="{{::unit.name}}"
                 onerror="this.onerror = null; this.src = '../api/images/common/noimage.png'" />
         </div>
+        <div class="frame-rumble" ng-if="$root.rumbleView && (rumble || details).festStats">
+            <div class="frame-stat"><span ng-bind-html="'style-' + (rumble || details).festStats.style | icon"></span><b>{{styleName((rumble || details).festStats.style)}}</b></div>
+            <div class="frame-stat" ng-if="rumble.festCost"><span>Cost</span><b>{{rumble.festCost}}</b></div>
+            <div class="frame-stat"><span>DEF</span><b>{{(rumble || details).festStats.def | number}}</b></div>
+            <div class="frame-stat"><span>SPD</span><b>{{(rumble || details).festStats.spd | number}}</b></div>
+        </div>
         <div class="frame-classes">
             <div ng-repeat="owner in ::frame.classOwners" ng-bind-html="::(owner.class | classLabels)"></div>
         </div>
         <div class="frame-marks">
+            <!-- Like the button of the game: the card shows the Pirate Rumble stats, and the Rumble cards come first. -->
+            <button type="button" class="frame-mode" ng-if="(rumble || details).festStats" ng-click="$root.rumbleView = !$root.rumbleView"
+                aria-pressed="{{!!$root.rumbleView}}"><i class="material-icons" aria-hidden="true">autorenew</i>{{$root.rumbleView ? 'Status' : 'Rumble Stats'}}</button>
             <span class="frame-type" role="img" ng-repeat="type in ::frame.types" title="{{::type}}" aria-label="{{::type}}"
                 ng-bind-html="::('type-' + type | icon)"></span>
             <button type="button" class="frame-icon" ng-repeat="mark in ::frame.marks" title="{{::mark.name}}"
@@ -1069,7 +1078,7 @@
                          - rumble.* (primary - more detailed data)
                          - details.* (fallback - less detailed data)
                          ========================================================================== -->
-                    <details-card title="Pirate Rumble" section-id="rumble" ng-hide="hidden.abilities" 
+                    <details-card title="Pirate Rumble" section-id="rumble" open-when="$root.rumbleView" ng-hide="hidden.abilities" 
                         ng-if="rumble || (!rumble && (details.festAttackPattern || details.festAttackTarget || details.festResistance || details.festAbility || details.festSpecial || details.festSuperSpecial))">
                         <div class="panel panel-default">
                             

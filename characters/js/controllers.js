@@ -791,6 +791,7 @@
       $scope.checkLog = $rootScope.checkLog;
 
       $scope.rumble = undefined;
+      $scope.styleName = Utils.getStyleName;
 
       // data - use string ID for ById lookups
       var id = $stateParams.id;

@@ -106,8 +106,7 @@
 				};
 
 				var getStyleIcon = function(style) {
-					// BAL is what the data says for those without a style of their own, the game calls them "other".
-					var name = style === 'BAL' ? 'Other' : style;
+					var name = Utils.getStyleName(style);
 					return '<span title="' + name + '">' + Utils.getIcon('style-' + style) + '<span class="icon-name">' + name + '</span></span>';
 				};
 
@@ -1386,6 +1385,9 @@ template: '<div class="details-card" id="card-{{sectionId}}">' +
 					scope.isOpen = !scope.isOpen;
 					$storage.set(storageKey, scope.isOpen);
 				};
+
+				// e.g. open-when="$root.rumbleView": opens the card without changing what the user chose to keep open.
+				if (attrs.openWhen) scope.$parent.$watch(attrs.openWhen, function (open) { if (open) scope.isOpen = true; });
 			}
 		};
 	};
