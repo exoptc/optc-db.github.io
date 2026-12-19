@@ -1,0 +1,26 @@
+# Brings new data from 2Shankz into this fork's master, which GitHub Pages serves.
+name: Sync with 2Shankz
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge 2Shankz master into master
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # A conflict ends the run with an error and changes nothing.
+        # shortcut: this token may not change workflow files, so a 2Shankz change in .github/workflows fails the run; then merge by hand.
+        run: |
+          type=$(gh api -X POST "repos/$GITHUB_REPOSITORY/merge-upstream" -f branch=master --jq .merge_type)
+          echo "merge_type: $type"
+          # Pushes with this token start no other workflow, so ask for the Pages build here.
+          if [ "$type" != none ]; then gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"; fi
