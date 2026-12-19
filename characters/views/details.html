@@ -1408,19 +1408,24 @@
                                     
                                     <!-- Rumble Ability -->
                                     <tr ng-if="details.festAbility">
-                                        <td width="5%">Rumble Ability</td>
+                                        <td width="5%">
+                                            Rumble Ability
+                                            <label style="font-weight: normal; display: block; margin-top: 4px; font-size: 0.8em; text-align: center;">
+                                                <input type="checkbox" ng-model="showAllRumbleLevels"> All Levels
+                                            </label>
+                                        </td>
                                         <td ng-if="!details.festAbility.hasOwnProperty('base')">
-                                            <div ng-repeat="item in details.festAbility track by $index">
+                                            <div ng-repeat="item in details.festAbility track by $index" ng-if="$last || showAllRumbleLevels">
                                                 <strong>Lv. {{$index + 1}}:</strong> <span ng-bind-html="item | decorate"></span><br>
                                             </div>
                                         </td>
                                         <td ng-if="details.festAbility.hasOwnProperty('base')">
-                                            <div ng-repeat="item in details.festAbility.base track by $index">
+                                            <div ng-repeat="item in details.festAbility.base track by $index" ng-if="$last || showAllRumbleLevels">
                                                 <strong>Lv. {{$index + 1}}:</strong> <span ng-bind-html="item | decorate"></span><br>
                                             </div>
                                         </td>
                                         <td ng-if="details.festAbility.hasOwnProperty('llbbase')">
-                                            <div ng-repeat="item in details.festAbility.llbbase track by $index">
+                                            <div ng-repeat="item in details.festAbility.llbbase track by $index" ng-if="$last || showAllRumbleLevels">
                                                 <strong>Lv. {{$index + 1}}:</strong> <span ng-bind-html="item | decorate"></span><br>
                                             </div>
                                         </td>
@@ -1428,19 +1433,24 @@
                                     
                                     <!-- Rumble Special -->
                                     <tr ng-if="details.festSpecial">
-                                        <td width="5%">Rumble Special</td>
+                                        <td width="5%">
+                                            Rumble Special
+                                            <label style="font-weight: normal; display: block; margin-top: 4px; font-size: 0.8em; text-align: center;">
+                                                <input type="checkbox" ng-model="showAllRumbleLevels"> All Levels
+                                            </label>
+                                        </td>
                                         <td ng-if="!details.festSpecial.hasOwnProperty('base')">
-                                            <div ng-repeat="item in details.festSpecial track by $index">
+                                            <div ng-repeat="item in details.festSpecial track by $index" ng-if="$last || showAllRumbleLevels">
                                                 <strong>Lv. {{$index + 1}}: [{{item.cooldown}} seconds]</strong> <span ng-bind-html="item.description | decorate"></span><br>
                                             </div>
                                         </td>
                                         <td ng-if="details.festSpecial.hasOwnProperty('base')">
-                                            <div ng-repeat="item in details.festSpecial.base track by $index">
+                                            <div ng-repeat="item in details.festSpecial.base track by $index" ng-if="$last || showAllRumbleLevels">
                                                 <strong>Lv. {{$index + 1}}: [{{item.cooldown}} seconds]</strong> <span ng-bind-html="item.description | decorate"></span><br>
                                             </div>
                                         </td>
                                         <td ng-if="details.festSpecial.hasOwnProperty('llbbase')">
-                                            <div ng-repeat="item in details.festSpecial.llbbase track by $index">
+                                            <div ng-repeat="item in details.festSpecial.llbbase track by $index" ng-if="$last || showAllRumbleLevels">
                                                 <strong>Lv. {{$index + 1}}: [{{item.cooldown}} seconds]</strong> <span ng-bind-html="item.description | decorate"></span><br>
                                             </div>
                                         </td>
