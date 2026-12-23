@@ -112,7 +112,8 @@
 
 /* Wider than the others, like in the game. */
 .frame-marks [scroll-to-section="card-support"] .game-icon {
-    width: 54px;
+    width: auto;
+    max-width: 86px;
     height: 33px;
 }
 
@@ -137,23 +138,17 @@
     font-size: 12px;
 }
 
-/* The gold button of the game that switches the card to Pirate Rumble. */
+/* The button of the game that switches the card to Pirate Rumble. */
 .frame-mode {
-    display: flex;
-    align-items: center;
-    gap: 3px;
-    padding: 3px 9px 3px 6px;
-    border: 2px solid #7a4a1c;
-    border-radius: 8px;
-    background: linear-gradient(#ffd25c, #e79f22);
-    color: #3b2206;
-    font-size: 12px;
-    font-weight: bold;
-    text-transform: uppercase;
+    padding: 0;
+    border: none;
+    background: none;
 }
 
-.frame-mode .material-icons {
-    font-size: 16px;
+.frame-marks .frame-mode .game-icon {
+    display: block;
+    width: 86px;
+    height: auto;
 }
 
 /* Rumble view: a small image instead of the sprite of the game, the Rumble stats next to it. */
@@ -168,7 +163,7 @@
     z-index: 1;
     display: grid;
     gap: 6px;
-    margin: 48px 10px 12px 0;
+    margin: 64px 10px 12px 0;
     padding: 8px 10px;
     border: 2px solid var(--gold);
     border-radius: 8px;
@@ -300,23 +295,16 @@
 }
 
 .frame-kind {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    max-width: 96px;
-    padding: 3px 8px 3px 4px;
-    border: 2px solid #ffd76a;
-    border-radius: 18px 4px 4px 18px;
-    background: #b5321a linear-gradient(#d9421f, #8e1c08);
-    font-size: 12px;
-    font-weight: bold;
-    line-height: 1.05;
-    text-transform: uppercase;
+    flex: none;
+    padding: 0;
+    border: none;
+    background: none;
 }
 
 .frame-kind .game-icon {
     display: block;
-    height: 28px;
+    width: 110px;
+    height: auto;
 }
 
 .frame-cost {
@@ -696,8 +684,8 @@
 }
 
 @media (max-width: 359px) {
-    .frame-kind > :last-child {
-        display: none;
+    .frame-kind .game-icon {
+        width: 84px;
     }
 
     .frame-stats {

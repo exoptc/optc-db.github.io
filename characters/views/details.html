@@ -41,12 +41,11 @@
         <div class="frame-marks">
             <!-- Like the button of the game: the card shows the Pirate Rumble stats, and the Rumble cards come first. -->
             <button type="button" class="frame-mode" ng-if="(rumble || details).festStats" ng-click="$root.rumbleView = !$root.rumbleView"
-                aria-pressed="{{!!$root.rumbleView}}"><i class="material-icons" aria-hidden="true">autorenew</i>{{$root.rumbleView ? 'Status' : 'Rumble Stats'}}</button>
-            <span class="frame-type" role="img" ng-repeat="type in ::frame.types" title="{{::type}}" aria-label="{{::type}}"
-                ng-bind-html="::('type-' + type | icon)"></span>
+                aria-label="{{$root.rumbleView ? 'Status' : 'Rumble Stats'}}"
+                ng-bind-html="($root.rumbleView ? 'card-status' : 'card-rumble-stats') | icon"></button>
             <button type="button" class="frame-icon" ng-repeat="mark in ::frame.marks" title="{{::mark.name}}"
                 aria-label="{{::mark.name}}" scroll-to-section="card-{{::mark.section}}"><span
-                    ng-bind-html="::(mark.icon | icon)"></span><small ng-if="::mark.caption">{{::mark.caption}}</small></button>
+                    ng-bind-html="::(mark.icon | icon)"></span></button>
         </div>
         <div class="frame-actions">
             <!-- Only this button opens the image, so a tap next to something else does not leave the page. -->
@@ -70,8 +69,8 @@
             <small ng-if="::frame.subtitle">{{::frame.subtitle}}</small>
             <strong>{{::frame.name}}</strong>
         </div>
-        <button type="button" class="frame-kind" ng-if="::frame.kind" title="{{::frame.kind.name}}" scroll-to-section="card-{{::frame.kind.section}}"><span
-                ng-bind-html="::(frame.kind.icon | icon)"></span><span>{{::frame.kind.name}}</span></button>
+        <button type="button" class="frame-kind" ng-if="::frame.kind" title="{{::frame.kind.name}}"
+            aria-label="{{::frame.kind.name}}" scroll-to-section="card-{{::frame.kind.section}}" ng-bind-html="::(frame.kind.icon | icon)"></button>
         <div class="frame-cost"><small>Cost</small>{{::unit.cost}}</div>
     </div>
     <div class="frame-stats">

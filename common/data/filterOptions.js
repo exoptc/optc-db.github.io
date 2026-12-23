@@ -110,7 +110,7 @@ window.filterIcons = {
         "Percent Damage Reduction": "DRED", "Pinch Healing": "PNH", "Poison": "effect-poison",
         "Poisoners": "effect-poison", "Positive Buff": "BPL", "Positive Buffs": "BPL",
         "Provoke: Crew Members": "effect-provoke", "Provoke: Enemies": "effect-provoke", "RCV DOWN": "effect-rcv-down",
-        "Resilience": "RES", "Rush": "effect-rush", "Ship Bind": "SHBD", "Slot Barrier": "SBR", "Slot Bind": "SBD",
+        "Resilience": "RES", "Rush": "card-rush", "Ship Bind": "SHBD", "Slot Barrier": "SBR", "Slot Bind": "SBD",
         "Special Bind": "effect-special-bind", "Special CT Delay": "effect-ct-down",
         "Special Cooldown Charge": "effect-special-charge", "Special Rewind": "effect-ct-down",
         "Special Use Limit": "effect-special-limit", "Status ATK Boost": "STS", "Super Tandem": "STND",

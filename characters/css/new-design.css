@@ -523,7 +523,7 @@
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    background: url("../../api/images/common/icons/section-pve.png") center 21% / 157% auto;
+    background: url("../../api/images/common/icons/section-pve.webp") center 21% / 157% auto;
     box-shadow: 0 0 0 1px #935916;
 }
 
@@ -872,7 +872,7 @@
     width: 1.5em;
     height: 1.5em;
     margin: 0 -1px;
-    background: url(../../api/images/common/icons/rarity-star.png) center / contain no-repeat;
+    background: url(../../api/images/common/icons/rarity-star.webp) center / contain no-repeat;
     vertical-align: -0.4em;
 }
 
@@ -1323,67 +1323,67 @@
         font-size: 0;
     }
 
-    .option-STR { --icon: url("../../api/images/common/icons/type-STR.png"); }
-    .option-DEX { --icon: url("../../api/images/common/icons/type-DEX.png"); }
-    .option-QCK { --icon: url("../../api/images/common/icons/type-QCK.png"); }
-    .option-PSY { --icon: url("../../api/images/common/icons/type-PSY.png"); }
-    .option-INT { --icon: url("../../api/images/common/icons/type-INT.png"); }
-    .option-Fighter { --icon: url("../../api/images/common/icons/class-Fighter.png"); }
-    .option-Shooter { --icon: url("../../api/images/common/icons/class-Shooter.png"); }
-    .option-Slasher { --icon: url("../../api/images/common/icons/class-Slasher.png"); }
-    .option-Striker { --icon: url("../../api/images/common/icons/class-Striker.png"); }
-    .option-Free-Spirit { --icon: url("../../api/images/common/icons/class-Free_Spirit.png"); }
-    .option-Cerebral { --icon: url("../../api/images/common/icons/class-Cerebral.png"); }
-    .option-Powerhouse { --icon: url("../../api/images/common/icons/class-Powerhouse.png"); }
-    .option-Driven { --icon: url("../../api/images/common/icons/class-Driven.png"); }
-    .option-RCV { --icon: url("../../api/images/common/icons/orb-RCV.png"); }
-    .option-TND { --icon: url("../../api/images/common/icons/orb-TND.png"); }
-    .option-SEMLA { --icon: url("../../api/images/common/icons/orb-SEMLA.png"); }
-    .option-BOMB { --icon: url("../../api/images/common/icons/orb-BOMB.png"); }
-    .option-SUPERBOMB { --icon: url("../../api/images/common/icons/orb-SUPERBOMB.png"); }
-    .option-RAINBOW { --icon: url("../../api/images/common/icons/orb-RAINBOW.png"); }
-    .option-WANO { --icon: url("../../api/images/common/icons/orb-WANO.png"); }
-    .option-G { --icon: url("../../api/images/common/icons/orb-G.png"); }
-    .option-EMPTY { --icon: url("../../api/images/common/icons/orb-EMPTY.png"); }
-    .option-BLOCK { --icon: url("../../api/images/common/icons/orb-BLOCK.png"); }
-    .option-SUPERBLOCK { --icon: url("../../api/images/common/icons/orb-SUPERBLOCK.png"); }
+    .option-STR { --icon: url("../../api/images/common/icons/type-STR.webp"); }
+    .option-DEX { --icon: url("../../api/images/common/icons/type-DEX.webp"); }
+    .option-QCK { --icon: url("../../api/images/common/icons/type-QCK.webp"); }
+    .option-PSY { --icon: url("../../api/images/common/icons/type-PSY.webp"); }
+    .option-INT { --icon: url("../../api/images/common/icons/type-INT.webp"); }
+    .option-Fighter { --icon: url("../../api/images/common/icons/class-Fighter.webp"); }
+    .option-Shooter { --icon: url("../../api/images/common/icons/class-Shooter.webp"); }
+    .option-Slasher { --icon: url("../../api/images/common/icons/class-Slasher.webp"); }
+    .option-Striker { --icon: url("../../api/images/common/icons/class-Striker.webp"); }
+    .option-Free-Spirit { --icon: url("../../api/images/common/icons/class-Free_Spirit.webp"); }
+    .option-Cerebral { --icon: url("../../api/images/common/icons/class-Cerebral.webp"); }
+    .option-Powerhouse { --icon: url("../../api/images/common/icons/class-Powerhouse.webp"); }
+    .option-Driven { --icon: url("../../api/images/common/icons/class-Driven.webp"); }
+    .option-RCV { --icon: url("../../api/images/common/icons/orb-RCV.webp"); }
+    .option-TND { --icon: url("../../api/images/common/icons/orb-TND.webp"); }
+    .option-SEMLA { --icon: url("../../api/images/common/icons/orb-SEMLA.webp"); }
+    .option-BOMB { --icon: url("../../api/images/common/icons/orb-BOMB.webp"); }
+    .option-SUPERBOMB { --icon: url("../../api/images/common/icons/orb-SUPERBOMB.webp"); }
+    .option-RAINBOW { --icon: url("../../api/images/common/icons/orb-RAINBOW.webp"); }
+    .option-WANO { --icon: url("../../api/images/common/icons/orb-WANO.webp"); }
+    .option-G { --icon: url("../../api/images/common/icons/orb-G.webp"); }
+    .option-EMPTY { --icon: url("../../api/images/common/icons/orb-EMPTY.webp"); }
+    .option-BLOCK { --icon: url("../../api/images/common/icons/orb-BLOCK.webp"); }
+    .option-SUPERBLOCK { --icon: url("../../api/images/common/icons/orb-SUPERBLOCK.webp"); }
 
     /* Effects keep their name, as some of them share an icon. */
-    .option-ATK { --icon: url("../../api/images/common/icons/ATK.png"); }
-    .option-Base-ATK { --icon: url("../../api/images/common/icons/effect-base-atk.png"); }
-    .option-Status-ATK { --icon: url("../../api/images/common/icons/STS.png"); }
-    .option-Orb { --icon: url("../../api/images/common/icons/ORB.png"); }
-    .option-Color-Affinity { --icon: url("../../api/images/common/icons/AFF.png"); }
-    .option-Chain-Lock { --icon: url("../../api/images/common/icons/effect-chain-limit.png"); }
-    .option-Chain-Addition { --icon: url("../../api/images/common/icons/effect-chain-add.png"); }
-    .option-Chain-Multiplication { --icon: url("../../api/images/common/icons/effect-chain-mult.png"); }
-    .option-Chain-Tap-Timing { --icon: url("../../api/images/common/icons/effect-chain-timing.png"); }
-    .option-Crew-Damage-Reduction-to-ATK { --icon: url("../../api/images/common/icons/effect-damage-to-atk.png"); }
-    .option-STND-Expansion { --icon: url("../../api/images/common/icons/STND.png"); }
-    .option-Percent-Damage-Reduction { --icon: url("../../api/images/common/icons/DRED.png"); }
-    .option-Threshold-Damage-Reduction { --icon: url("../../api/images/common/icons/TDRED.png"); }
-    .option-Damage-Nullification { --icon: url("../../api/images/common/icons/effect-damage-nullification.png"); }
-    .option-Resilience { --icon: url("../../api/images/common/icons/RES.png"); }
-    .option-Increased-Defense { --icon: url("../../api/images/common/icons/DEF.png"); }
-    .option-Barrier { --icon: url("../../api/images/common/icons/effect-barrier.png"); }
-    .option-Enrage { --icon: url("../../api/images/common/icons/ENR.png"); }
-    .option-Increase-Damage-Taken { --icon: url("../../api/images/common/icons/IDT.png"); }
-    .option-Defense-Reduction { --icon: url("../../api/images/common/icons/effect-def-down.png"); }
-    .option-Delay { --icon: url("../../api/images/common/icons/effect-delay.png"); }
-    .option-Poison { --icon: url("../../api/images/common/icons/effect-poison.png"); }
-    .option-Strong-Poison { --icon: url("../../api/images/common/icons/effect-strong-poison.png"); }
-    .option-Toxic { --icon: url("../../api/images/common/icons/effect-toxic.png"); }
-    .option-Paralysis { --icon: url("../../api/images/common/icons/effect-paralysis.png"); }
-    .option-Burn { --icon: url("../../api/images/common/icons/effect-burn.png"); }
-    .option-Negative { --icon: url("../../api/images/common/icons/NEG.png"); }
-    .option-Bind { --icon: url("../../api/images/common/icons/BND.png"); }
-    .option-Special-Bind { --icon: url("../../api/images/common/icons/effect-special-bind.png"); }
-    .option-Despair { --icon: url("../../api/images/common/icons/DSP.png"); }
-    .option-EOT-Damage { --icon: url("../../api/images/common/icons/DOT.png"); }
-    .option-End-of-Turn-Damage { --icon: url("../../api/images/common/icons/DOT.png"); }
-    .option-EOT-Healing { --icon: url("../../api/images/common/icons/HOT.png"); }
-    .option-End-of-Turn-Heal { --icon: url("../../api/images/common/icons/HOT.png"); }
-    .option-End-of-Turn-Healing { --icon: url("../../api/images/common/icons/HOT.png"); }
+    .option-ATK { --icon: url("../../api/images/common/icons/ATK.webp"); }
+    .option-Base-ATK { --icon: url("../../api/images/common/icons/effect-base-atk.webp"); }
+    .option-Status-ATK { --icon: url("../../api/images/common/icons/STS.webp"); }
+    .option-Orb { --icon: url("../../api/images/common/icons/ORB.webp"); }
+    .option-Color-Affinity { --icon: url("../../api/images/common/icons/AFF.webp"); }
+    .option-Chain-Lock { --icon: url("../../api/images/common/icons/effect-chain-limit.webp"); }
+    .option-Chain-Addition { --icon: url("../../api/images/common/icons/effect-chain-add.webp"); }
+    .option-Chain-Multiplication { --icon: url("../../api/images/common/icons/effect-chain-mult.webp"); }
+    .option-Chain-Tap-Timing { --icon: url("../../api/images/common/icons/effect-chain-timing.webp"); }
+    .option-Crew-Damage-Reduction-to-ATK { --icon: url("../../api/images/common/icons/effect-damage-to-atk.webp"); }
+    .option-STND-Expansion { --icon: url("../../api/images/common/icons/STND.webp"); }
+    .option-Percent-Damage-Reduction { --icon: url("../../api/images/common/icons/DRED.webp"); }
+    .option-Threshold-Damage-Reduction { --icon: url("../../api/images/common/icons/TDRED.webp"); }
+    .option-Damage-Nullification { --icon: url("../../api/images/common/icons/effect-damage-nullification.webp"); }
+    .option-Resilience { --icon: url("../../api/images/common/icons/RES.webp"); }
+    .option-Increased-Defense { --icon: url("../../api/images/common/icons/DEF.webp"); }
+    .option-Barrier { --icon: url("../../api/images/common/icons/effect-barrier.webp"); }
+    .option-Enrage { --icon: url("../../api/images/common/icons/ENR.webp"); }
+    .option-Increase-Damage-Taken { --icon: url("../../api/images/common/icons/IDT.webp"); }
+    .option-Defense-Reduction { --icon: url("../../api/images/common/icons/effect-def-down.webp"); }
+    .option-Delay { --icon: url("../../api/images/common/icons/effect-delay.webp"); }
+    .option-Poison { --icon: url("../../api/images/common/icons/effect-poison.webp"); }
+    .option-Strong-Poison { --icon: url("../../api/images/common/icons/effect-strong-poison.webp"); }
+    .option-Toxic { --icon: url("../../api/images/common/icons/effect-toxic.webp"); }
+    .option-Paralysis { --icon: url("../../api/images/common/icons/effect-paralysis.webp"); }
+    .option-Burn { --icon: url("../../api/images/common/icons/effect-burn.webp"); }
+    .option-Negative { --icon: url("../../api/images/common/icons/NEG.webp"); }
+    .option-Bind { --icon: url("../../api/images/common/icons/BND.webp"); }
+    .option-Special-Bind { --icon: url("../../api/images/common/icons/effect-special-bind.webp"); }
+    .option-Despair { --icon: url("../../api/images/common/icons/DSP.webp"); }
+    .option-EOT-Damage { --icon: url("../../api/images/common/icons/DOT.webp"); }
+    .option-End-of-Turn-Damage { --icon: url("../../api/images/common/icons/DOT.webp"); }
+    .option-EOT-Healing { --icon: url("../../api/images/common/icons/HOT.webp"); }
+    .option-End-of-Turn-Heal { --icon: url("../../api/images/common/icons/HOT.webp"); }
+    .option-End-of-Turn-Healing { --icon: url("../../api/images/common/icons/HOT.webp"); }
 }
 
 @media (pointer: coarse) {

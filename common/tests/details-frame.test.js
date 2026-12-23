@@ -39,11 +39,10 @@ describe('Character frame', () => {
         window.Utils.parseUnits()
     })
 
-    it('shows both types of a dual unit and what it can do', () => {
+    it('shows what a dual unit can do', () => {
         const frame = getFrame("4405")
 
         expect([frame.name, frame.subtitle]).toEqual(["Mr. 0 & Miss All Sunday", "Shadows Lurking in the Desert"])
-        expect(frame.types).toEqual(["STR", "DEX"])
         expect(frame.marks.map(mark => mark.name)).toEqual(["Dual", "Super Tandem Boost"])
         expect(frame.kind.name).toBe("Super Type")
         expect(frame.cooldowns.map(row => row.name + row.turns)).toEqual(["21 → 16", "LB20 → 15", "LB+19 → 14"])
@@ -57,12 +56,25 @@ describe('Character frame', () => {
         expect(hasSupport("4210")).toBe(false) // empty list in the data
     })
 
+    it('labels only characters without other abilities as supporters', () => {
+        const icons = id => getFrame(id).marks.map(mark => mark.icon)
+
+        expect(icons("4683")).toEqual(["card-supporter"])
+        expect(icons("4692")).toContain("section-support-button") // has a special, but no captain ability
+        expect(icons("4692")).not.toContain("card-supporter")
+    })
+
     it('takes classes and combo of a VS unit from its characters', () => {
         const frame = getFrame("3253")
 
         expect(frame.classOwners.map(owner => owner.class)).toEqual([["Shooter", "Free Spirit"], ["Driven", "Powerhouse"]])
         expect(frame.combo).toBe("5 / 4")
         expect(frame.kind.name).toBe("VS")
+    })
+
+    it('shows the banner of the game for each kind of Super Special', () => {
+        expect(["3253", "4663", "4688", "4691", "4010", "4024"].map(id => getFrame(id).kind.icon))
+            .toEqual(["card-vs", "card-ex-super", "card-super-class", "card-super-type", "card-super-class", "card-super-type"])
     })
 
     it('keeps the potential medals separate from the debuffs they reduce', () => {

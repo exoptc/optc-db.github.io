@@ -586,7 +586,7 @@
 	 * @returns {string} Decorative image; always render the readable name next to it.
 	 */
 	utils.getIcon = function (name) {
-		return '<img class="game-icon" alt="" src="../api/images/common/icons/' + name.replace(/ /g, "_") + '.png">';
+		return '<img class="game-icon" alt="" src="../api/images/common/icons/' + name.replace(/ /g, "_") + '.webp">';
 	};
 
 	/**

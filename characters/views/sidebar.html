@@ -1,10 +1,10 @@
 <!-- An ability section as in the Character Details of the game, with the icons of its active filters -->
 <script id="ability-row.html" type="text/ng-template">
     <animate-collapse class="filter-header {{::section.tab === 'pve-filters' ? 'filter-header-pve' : 'filter-header-pvp'}}">
-        <img class="game-icon" loading="lazy" alt="" ng-src="../api/images/common/icons/{{::section.icon}}.png">
+        <img class="game-icon" loading="lazy" alt="" ng-src="../api/images/common/icons/{{::section.icon}}.webp">
         <span class="ability-label">{{::section.label}}</span>
         <span class="ability-slot">
-            <span class="ability-filter" ng-repeat="filter in sectionFilters(section.id) track by filter.id" title="{{filter.label}}"><img class="game-icon" loading="lazy" alt="{{::filter.name}}" ng-if="::filterIcon(filter.group, filter.name)" ng-src="../api/images/common/icons/{{::filterIcon(filter.group, filter.name)}}.png"><span ng-if="::!filterIcon(filter.group, filter.name)">{{::filter.name}}</span></span>
+            <span class="ability-filter" ng-repeat="filter in sectionFilters(section.id) track by filter.id" title="{{filter.label}}"><img class="game-icon" loading="lazy" alt="{{::filter.name}}" ng-if="::filterIcon(filter.group, filter.name)" ng-src="../api/images/common/icons/{{::filterIcon(filter.group, filter.name)}}.webp"><span ng-if="::!filterIcon(filter.group, filter.name)">{{::filter.name}}</span></span>
             <span class="ability-hint">{{missingAbility(section) || (sectionFilterCount(section.id) ? '' : 'Any')}}</span>
         </span>
         <span class="filter-section-badge" ng-if="sectionFilterCount(section.id)">{{sectionFilterCount(section.id)}}</span>
@@ -77,13 +77,13 @@
             <span ng-repeat="class in ::mainClasses" class="filter width-6 class" data-filter-id="{{'class-' + class}}" title="{{::class}}"
                 ng-click="onClassClick($event,class)" ng-class="{ active: filters.classes.indexOf(class) > -1 }" ng-bind-html="::(class | classLabels)"></span>
             <span class="filter width-3 exc" title="Dual" ng-model="filters.dualUnits" ng-class="{ active: filters.dualUnits }"
-                ng-click="filters.dualUnits = !filters.dualUnits"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/filter-dual.png"><span class="icon-name">Dual</span></span>
+                ng-click="filters.dualUnits = !filters.dualUnits"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/filter-dual.webp"><span class="icon-name">Dual</span></span>
             <span class="filter width-3 exc" title="VS" ng-model="filters.vsUnits" ng-class="{ active: filters.vsUnits }"
-                ng-click="filters.vsUnits = !filters.vsUnits"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/filter-vs.png"><span class="icon-name">VS</span></span>
+                ng-click="filters.vsUnits = !filters.vsUnits"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/filter-vs.webp"><span class="icon-name">VS</span></span>
             <span class="filter width-5 exc" title="Super Class/Type" ng-model="filters.superTypeUnits" ng-class="{ active: filters.superTypeUnits }"
-                ng-click="filters.superTypeUnits = !filters.superTypeUnits"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/filter-super.png"><span class="icon-name">Super Class/Type</span></span>
+                ng-click="filters.superTypeUnits = !filters.superTypeUnits"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/filter-super.webp"><span class="icon-name">Super Class/Type</span></span>
             <span class="filter exc" title="EX Super" ng-if="::!$root.classic" ng-model="filters.exSuperUnits" ng-class="{ active: filters.exSuperUnits }"
-                ng-click="filters.exSuperUnits = !filters.exSuperUnits"><img class="game-icon" loading="lazy" alt="EX Super" src="../api/images/common/icons/filter-ex.png"></span>
+                ng-click="filters.exSuperUnits = !filters.exSuperUnits"><img class="game-icon" loading="lazy" alt="EX Super" src="../api/images/common/icons/filter-ex.webp"></span>
         </div>
         <!-- The new design shows these two once a class is selected. -->
         <span class="filter width-12 exc" ng-class="{ active: filters.classInclusive === true }" ng-show="showsClassOptions()"
@@ -235,7 +235,7 @@
 
 <!-- Limit Break -->
 <div class="filter-container niche" id="limit-container">
-    <animate-collapse class="filter-header"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/section-limit.png"> Limit Break <span class="filter-section-badge" ng-if="sectionFilterCount('limit-container')">{{sectionFilterCount('limit-container')}}</span></animate-collapse>
+    <animate-collapse class="filter-header"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/section-limit.webp"> Limit Break <span class="filter-section-badge" ng-if="sectionFilterCount('limit-container')">{{sectionFilterCount('limit-container')}}</span></animate-collapse>
     <add-custom-filters target="limit" filter-data="filterData" filters="filters" class="collapse"></add-custom-filters>
 </div>
 
@@ -252,7 +252,7 @@
 
 <!-- Specific Captain -->
 <div class="filter-container niche" id="specCapt-filter">
-    <animate-collapse class="filter-header filter-header-pve"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/section-captain.png"> Specific Captain <span class="filter-section-badge" ng-if="sectionFilterCount('specCapt-filter')">{{sectionFilterCount('specCapt-filter')}}</span></animate-collapse>
+    <animate-collapse class="filter-header filter-header-pve"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/section-captain.webp"> Specific Captain <span class="filter-section-badge" ng-if="sectionFilterCount('specCapt-filter')">{{sectionFilterCount('specCapt-filter')}}</span></animate-collapse>
     <div class="collapse">
         <span class="filter width-6 exc" ng-model="filters.katakuri" ng-class="{ active: filters.katakuri }"
             ng-click="filters.katakuri = !filters.katakuri">Double Boosted Katakuri Units</span><!--
@@ -272,7 +272,7 @@
 <!-- PvE and Rumble filters, one of them open at a time -->
 <div class="filter-tabs filter-tabs-2">
     <div class="filter-tab">
-        <animate-collapse class="filter-header filter-header-pve"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/section-pve.png"> PvE <span class="filter-section-badge" ng-if="tabFilterCount('pve-filters')">{{tabFilterCount('pve-filters')}}</span></animate-collapse>
+        <animate-collapse class="filter-header filter-header-pve"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/section-pve.webp"> PvE <span class="filter-section-badge" ng-if="tabFilterCount('pve-filters')">{{tabFilterCount('pve-filters')}}</span></animate-collapse>
         <div class="collapse in" id="pve-filters">
 
 <div class="filter-container expandable" id="temporary-filter" ng-show="false">
@@ -317,26 +317,26 @@
         </div>
     </div>
     <div class="filter-tab">
-        <animate-collapse class="filter-header filter-header-pvp"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/style-ATK.png"> Rumble <span class="filter-section-badge" ng-if="tabFilterCount('rumble-filters')">{{tabFilterCount('rumble-filters')}}</span></animate-collapse>
+        <animate-collapse class="filter-header filter-header-pvp"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/style-ATK.webp"> Rumble <span class="filter-section-badge" ng-if="tabFilterCount('rumble-filters')">{{tabFilterCount('rumble-filters')}}</span></animate-collapse>
         <div class="collapse" id="rumble-filters">
 
 <!-- Rumble Style -->
 <div class="filter-container" id="rumble-style-filter">
-    <animate-collapse class="filter-header filter-header-pvp"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/style-ATK.png"> Rumble Style <span class="filter-section-badge" ng-if="sectionFilterCount('rumble-style-filter')">{{sectionFilterCount('rumble-style-filter')}}</span></animate-collapse>
+    <animate-collapse class="filter-header filter-header-pvp"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/style-ATK.webp"> Rumble Style <span class="filter-section-badge" ng-if="sectionFilterCount('rumble-style-filter')">{{sectionFilterCount('rumble-style-filter')}}</span></animate-collapse>
     <div class="collapse">
         <div style="display: flex;">
             <span class="filter exc" style="flex: 1;" ng-model="filters.styleATK" ng-class="{ active: filters.styleATK }"
-                ng-click="filters.styleATK = !filters.styleATK"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/style-ATK.png"> ATK</span>
+                ng-click="filters.styleATK = !filters.styleATK"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/style-ATK.webp"> ATK</span>
             <span class="filter exc" style="flex: 1;" ng-model="filters.styleDEF" ng-class="{ active: filters.styleDEF }"
-                ng-click="filters.styleDEF = !filters.styleDEF"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/style-DEF.png"> DEF</span>
+                ng-click="filters.styleDEF = !filters.styleDEF"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/style-DEF.webp"> DEF</span>
             <span class="filter exc" style="flex: 1;" ng-model="filters.styleRCV" ng-class="{ active: filters.styleRCV }"
-                ng-click="filters.styleRCV = !filters.styleRCV"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/style-RCV.png"> RCV</span>
+                ng-click="filters.styleRCV = !filters.styleRCV"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/style-RCV.webp"> RCV</span>
             <span class="filter exc" style="flex: 1;" ng-model="filters.styleSPT" ng-class="{ active: filters.styleSPT }"
-                ng-click="filters.styleSPT = !filters.styleSPT"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/style-SPT.png"> SPT</span>
+                ng-click="filters.styleSPT = !filters.styleSPT"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/style-SPT.webp"> SPT</span>
             <span class="filter exc" style="flex: 1;" ng-model="filters.styleDBF" ng-class="{ active: filters.styleDBF }"
-                ng-click="filters.styleDBF = !filters.styleDBF"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/style-DBF.png"> DBF</span>
+                ng-click="filters.styleDBF = !filters.styleDBF"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/style-DBF.webp"> DBF</span>
             <span class="filter exc" style="flex: 1;" ng-model="filters.styleBAL" ng-class="{ active: filters.styleBAL }"
-                ng-click="filters.styleBAL = !filters.styleBAL"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/style-BAL.png"> Other</span>
+                ng-click="filters.styleBAL = !filters.styleBAL"><img class="game-icon" loading="lazy" alt="" src="../api/images/common/icons/style-BAL.webp"> Other</span>
         </div>
     </div>
 </div>

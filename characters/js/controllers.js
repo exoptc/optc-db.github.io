@@ -1008,16 +1008,16 @@ $scope.isSailorHybrid =
           forms: forms,
           // VS units have no class of their own.
           classOwners: unit.class ? [unit] : forms,
-          types: (forms.length ? forms : [unit]).map(function (form) { return form.type; })
-            .filter(function (type, i, types) { return types.indexOf(type) === i; }),
           marks: [
             { icon: "filter-dual", name: "Dual", section: "swap" },
-            { icon: "section-support-button", name: "Support", section: "support" },
-            { icon: "STND", name: "Super Tandem", section: "superTandem" },
-            // There is no icon for the boost yet.
-            { icon: "STND", name: "Super Tandem Boost", section: "superTandemBoost", caption: "Boost" },
-            { icon: "effect-rush", name: "Rush", section: "rush" },
-            { icon: "FT", name: "Last Tap", section: "lastTap" }
+            // The game labels characters that can only support, no tag says so.
+            details.captain || details.special || details.sailor ?
+              { icon: "section-support-button", name: "Support", section: "support" } :
+              { icon: "card-supporter", name: "Supporter", section: "support" },
+            { icon: "card-super-tandem", name: "Super Tandem", section: "superTandem" },
+            { icon: "card-super-tandem-boost", name: "Super Tandem Boost", section: "superTandemBoost" },
+            { icon: "card-rush", name: "Rush", section: "rush" },
+            { icon: "card-final-tap", name: "Last Tap", section: "lastTap" }
           ].filter(function (mark) {
             var ability = details[mark.section];
             return ability && ability.length !== 0; // a few units have an empty support list
@@ -1046,13 +1046,13 @@ $scope.isSailorHybrid =
         };
 
         function getKind(details) {
-          if (details.VSSpecial) return { icon: "filter-vs", name: "VS", section: "vsSpecial" };
+          if (details.VSSpecial) return { icon: "card-vs", name: "VS", section: "vsSpecial" };
           if (!details.superSpecial) return null;
-          if (CharUtils.isExSuper(id)) return { icon: "filter-ex", name: "EX Super", section: "superSpecial" };
-          // e.g. "transforms [STR] characters into Super [STR] characters"
-          var text = JSON.stringify(details.superSpecial);
-          var kinds = [/into Super [A-Z]/.test(text) && "Class", /into Super \[/.test(text) && "Type"];
-          return { icon: "filter-super", name: "Super " + (kinds.filter(Boolean).join("/") || "Special"), section: "superSpecial" };
+          if (CharUtils.isExSuper(id)) return { icon: "card-ex-super", name: "EX Super", section: "superSpecial" };
+          // e.g. "transforms [STR] characters into Super [STR] characters", some say "to Super Shooter"
+          return /to Super \[/.test(JSON.stringify(details.superSpecial)) ?
+            { icon: "card-super-type", name: "Super Type", section: "superSpecial" } :
+            { icon: "card-super-class", name: "Super Class", section: "superSpecial" };
         }
 
         // Finds "[PSY] Damage Reduction" and "Reduce No Healing duration" under the names of the filters.
