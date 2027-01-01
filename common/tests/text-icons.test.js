@@ -13,10 +13,10 @@ require("../js/directives")
 // What the new design shows: it hides `.icon-name` and `.icon-separator`.
 const shown = text => filters.decorate(text)
     .replace(/<span class="icon-(?:name|separator)">[^<]*<\/span>/g, "")
-    .replace(/<img[^>]*icons\/([^"]+)\.png">/g, "<$1>").replace(/<\/?span[^>]*>/g, "")
+    .replace(/<img[^>]*icons\/([^"]+)\.webp">/g, "<$1>").replace(/<\/?span[^>]*>/g, "")
 const plain = html => html.replace(/<[^>]+>/g, "")
 
-const words = text => [...DButils.addTextIcons(text).matchAll(/icons\/([^"]+)\.png">(?:<span class="icon-name">)?([^<]+)</g)].map(match => [match[2], match[1]])
+const words = text => [...DButils.addTextIcons(text).matchAll(/icons\/([^"]+)\.webp">(?:<span class="icon-name">)?([^<]+)</g)].map(match => [match[2], match[1]])
 
 describe('Icons in ability texts', () => {
     it('finds effects and classes by their wording', () => {
@@ -91,7 +91,7 @@ describe('Icons in ability texts', () => {
         const details = readFileSync(resolve(__dirname, "../data/details.js"), "utf8")
         for (const [name, icon] of Object.entries(window.textIcons)) {
             expect([name, details.includes(name)]).toEqual([name, true])
-            expect([icon, existsSync(resolve(__dirname, "../../api/images/common/icons", icon + ".png"))]).toEqual([icon, true])
+            expect([icon, existsSync(resolve(__dirname, "../../api/images/common/icons", icon + ".webp"))]).toEqual([icon, true])
         }
     })
 })
