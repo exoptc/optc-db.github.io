@@ -670,7 +670,8 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
         picking: null, // index of the slot that takes the next unit
         picksSupport: false, // ... as its support
         maxCost: RumbleCheck.MAX_COST,
-        sectionIcons: { Captain: 'section-captain', Special: 'SCD', Super: 'filter-super', 'Super Tandem': 'orb-TND', Ability: 'style-ATK' },
+        // The names of the sections without an icon show as text: the ability and the special of Rumble.
+        sectionIcons: { Captain: 'section-captain', Special: 'SCD', Super: 'filter-super', 'Super Tandem': 'orb-TND', 'Super Special': 'section-super-special' },
         sourceIcons: { special: 'SCD', captain: 'section-captain', sailor: 'section-sailor', potential: 'section-potential', support: 'section-support-button' },
         statuses: {
             met: { icon: 'check_circle', label: 'Met' },
@@ -853,7 +854,7 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
         var isAlways = function(part) { return part.boost.status === 'always'; };
         var describe = function(part) {
             var boost = part.boost;
-            var when = [ part.isEnemy ? 'enemy' : '', boost.section === 'Ability' ? '' : boost.section.toLowerCase(),
+            var when = [ part.isEnemy ? 'enemy' : '', boost.section === 'Rumble Ability' ? '' : boost.section.toLowerCase(),
                 boost.condition && !isAlways(part) ? boost.condition.text : '', boost.seconds ? boost.seconds + ' seconds' : '' ].filter(Boolean).join(', ');
             return signed(boost.level) + ' ' + getShortName(part.id) + (when ? ' (' + when + ')' : '');
         };
