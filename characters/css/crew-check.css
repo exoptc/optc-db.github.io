@@ -360,9 +360,22 @@
     user-select: none;
 }
 
-#crewPanel .drop-slot .crew-pick {
-    border-color: var(--row-gold);
-    box-shadow: 0 0 0 2px var(--row-gold);
+/* Over the picture, the slots have no room around them. */
+#crewPanel .drop-field .crew-pick {
+    position: relative;
+}
+
+.drop-field .crew-pick::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 3px solid #3ddc68;
+    border-radius: inherit;
+}
+
+.drop-field.drop-slot .crew-pick::after {
+    border-width: 5px;
+    background: rgb(61 220 104 / 40%);
 }
 
 .crew-ghost {

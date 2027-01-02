@@ -1340,6 +1340,15 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
     // The rows of the table and the slots are created later.
     var dragged = null;
     var getSlot = function(element) { return parseInt(element.getAttribute('data-crew-slot'), 10); };
+    // While something is dragged, all slots that take it have a green frame, the one below the pointer a stronger one.
+    var showTargets = function(source) { $('[data-crew-slot]').not('[data-crew-slot="' + source.slot + '"]').addClass('drop-field'); };
+    var hideTargets = function() { $('[data-crew-slot]').removeClass('drop-field drop-slot'); };
+    var markTarget = function(e) {
+        var target = $(document.elementFromPoint(e.clientX, e.clientY)).closest('[data-crew-slot]')[0];
+        $('.drop-slot').not(target).removeClass('drop-slot');
+        $(target).addClass('drop-slot');
+        return target;
+    };
     // A unit from another slot changes places with the one in the target.
     var drop = function(source, target) {
         $rootScope.$apply(function() {
@@ -1360,8 +1369,12 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
             { id: parseInt(window.charTable.getRow(this).getData().col0, 10) };
         // Firefox only starts to drag with data.
         e.originalEvent.dataTransfer.setData('text/plain', String(dragged.id));
+        showTargets(dragged);
     }).on('dragend', function() {
         dragged = null;
+        hideTargets();
+    }).on('dragover', function(e) {
+        if (dragged) markTarget(e.originalEvent);
     }).on('dragenter dragover', '[data-crew-slot]', function(e) {
         if (dragged) e.preventDefault();
     }).on('drop', '[data-crew-slot]', function(e) {
@@ -1369,17 +1382,12 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
         e.preventDefault();
         var source = dragged;
         dragged = null;
+        hideTargets();
         drop(source, getSlot(this));
     });
 
     // Browsers only drag with a mouse reliably, so a finger moves a copy of the portrait from slot to slot.
     var touch = null; // {pointer, slot, x, y, image, ghost}
-    var markTarget = function(e) {
-        var target = e && $(document.elementFromPoint(e.clientX, e.clientY)).closest('[data-crew-slot]')[0];
-        $('.drop-slot').not(target).removeClass('drop-slot');
-        $(target).addClass('drop-slot');
-        return target;
-    };
     document.addEventListener('pointerdown', function(e) {
         var unit = e.pointerType !== 'mouse' && e.isPrimary && e.target.closest('[data-crew-slot] a.crew-pick');
         touch = unit ? { pointer: e.pointerId, slot: getSlot(unit.closest('[data-crew-slot]')), x: e.clientX, y: e.clientY, image: unit.querySelector('img') } : null;
@@ -1389,6 +1397,7 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
         if (!touch.ghost) {
             if (Math.hypot(e.clientX - touch.x, e.clientY - touch.y) < 10) return; // still a tap
             touch.ghost = $(touch.image).clone().addClass('crew-ghost').appendTo(document.body);
+            showTargets(touch);
         }
         touch.ghost.css({ left: e.clientX, top: e.clientY });
         markTarget(e);
@@ -1398,7 +1407,7 @@ window.angular.module('optc').run(function($rootScope, $state, $storage, $timeou
             if (!touch || e.pointerId !== touch.pointer) return;
             var source = touch, target = source.ghost && type === 'pointerup' && markTarget(e);
             touch = null;
-            markTarget(null);
+            hideTargets();
             if (source.ghost) source.ghost.remove();
             if (target && getSlot(target) !== source.slot) drop({ slot: source.slot, id: crew.slots[source.slot] }, getSlot(target));
         });
