@@ -353,6 +353,28 @@
     height: 100%;
 }
 
+/* A finger drags the portrait to another slot instead of scrolling or opening the menu of a link. */
+#crewPanel a.crew-pick {
+    touch-action: none;
+    -webkit-touch-callout: none;
+    user-select: none;
+}
+
+#crewPanel .drop-slot .crew-pick {
+    border-color: var(--row-gold);
+    box-shadow: 0 0 0 2px var(--row-gold);
+}
+
+.crew-ghost {
+    position: fixed;
+    z-index: 1060;
+    width: 60px;
+    height: 60px;
+    transform: translate(-50%, -50%);
+    opacity: 0.85;
+    pointer-events: none;
+}
+
 #crewPanel .picking-slot .crew-pick, #crewPanel .picking-support {
     border-color: var(--accent-blue);
     box-shadow: 0 0 0 2px var(--accent-blue);
@@ -594,7 +616,7 @@
 
 /* Rumble names its abilities in words, one below the other. */
 #crewPanel:has(.rumble-slots) {
-    --section-width: 48px;
+    --section-width: 58px;
 }
 
 /* As wide as one icon of an ability, so that all texts start at the same place. */
@@ -622,6 +644,22 @@
     text-transform: uppercase;
 }
 
+/* A word looks like the buttons next to the abilities in the game. */
+.crew-section:not(:has(.game-icon)) {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 1px 0;
+    padding: 2px 0 3px;
+    border: 1px solid #ebb935;
+    border-radius: 5px;
+    background: linear-gradient(#ff863b, #e13b0b 45%, #a81600);
+    box-shadow: 0 0 0 1px #20140c;
+}
+
+.crew-section:not(:has(.game-icon)):hover {
+    filter: brightness(1.2);
+}
+
 .crew-section .game-icon {
     max-width: 38px;
     object-fit: contain;
@@ -641,7 +679,7 @@
     cursor: pointer;
 }
 
-#crewPanel .crew-why:hover, #crewPanel .crew-search:hover {
+#crewPanel .crew-why:hover:not(:has([data-tip]:hover)), #crewPanel .crew-search:hover {
     border-color: var(--accent-blue);
 }
 

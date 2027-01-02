@@ -127,7 +127,7 @@ In the middle: who is ahead, and by how many levels."><i class="material-icons" 
         <div class="crew-condition {{condition.status}}" ng-repeat="condition in member.conditions">
             <button type="button" class="crew-why" data-tip="{{condition.tip}}">
                 <i class="material-icons" role="img" aria-label="{{$root.crew.statuses[condition.status].label}}">{{$root.crew.statuses[condition.status].icon}}</i>
-                <span class="crew-section" ng-repeat="name in condition.sectionNames" role="img" aria-label="{{name}}" ng-bind-html="$root.crew.sectionIcons[name] ? ($root.crew.sectionIcons[name] | icon) : name"></span>
+                <span class="crew-section" ng-repeat="ability in condition.abilities" role="img" aria-label="{{ability.name}}" data-tip="{{ability.tip}}" ng-bind-html="$root.crew.sectionIcons[ability.name] ? ($root.crew.sectionIcons[ability.name] | icon) : ability.name"></span>
             </button>
             <div class="crew-lists">
                 <span class="crew-list" ng-repeat="group in condition.lists">
